@@ -541,9 +541,9 @@ function MainAppContent() {
                   </div>
 
                   <div className="mt-auto flex items-center justify-between">
-                    <div>
-                      <span className="text-lg font-bold text-gray-900">₹{prd.price}</span>
-                      <span className="text-xs text-gray-400 line-through ml-2">₹{Math.round(prd.price * 1.25)}</span>
+                    <div className="product-card-price-row">
+                      <span className="product-card-current-price">₹{prd.price}</span>
+                      <span className="product-card-original-price">₹{Math.round(prd.price * 1.25)}</span>
                     </div>
 
                     <a 

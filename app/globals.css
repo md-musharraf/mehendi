@@ -3114,6 +3114,66 @@ textarea.form-control {
   flex-shrink: 0;
 }
 
+/* Cart Icon Button & Top-Right Badge Position */
+.cart-icon-btn {
+  position: relative !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 36px !important;
+  height: 36px !important;
+  border-radius: 50% !important;
+  color: var(--color-text) !important;
+  text-decoration: none !important;
+  transition: background 0.2s ease !important;
+}
+
+.cart-icon-btn:hover {
+  background: rgba(0, 0, 0, 0.05) !important;
+}
+
+.cart-badge {
+  position: absolute !important;
+  top: -2px !important;
+  right: -2px !important;
+  width: 17px !important;
+  height: 17px !important;
+  background-color: var(--color-accent, #C86A7B) !important;
+  color: #FFFFFF !important;
+  border-radius: 50% !important;
+  font-size: 0.65rem !important;
+  font-weight: 700 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  line-height: 1 !important;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2) !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  z-index: 10 !important;
+}
+
+/* Product Card Price Formatting (Fixes ₹299₹374 text collision) */
+.product-card-price-row {
+  display: flex !important;
+  align-items: baseline !important;
+  gap: 8px !important;
+  margin-top: 4px !important;
+  margin-bottom: 6px !important;
+}
+
+.product-card-current-price {
+  font-size: 1.05rem !important;
+  font-weight: 700 !important;
+  color: #1C1917 !important;
+}
+
+.product-card-original-price {
+  font-size: 0.75rem !important;
+  color: #8C8285 !important;
+  text-decoration: line-through !important;
+}
+
 /* Filter Tabs Horizontal Scroll Reel */
 .filter-tabs {
   display: flex;
@@ -3169,6 +3229,7 @@ textarea.form-control {
   /* 3. BREATHABLE SECTION & HERO SPACING */
   .section {
     padding: 2.25rem 0 !important;
+    scroll-margin-top: 90px !important;
   }
 
   .hero-glowora {
@@ -3254,19 +3315,29 @@ textarea.form-control {
   }
 
   .glowora-trust-bar {
-    justify-content: center;
-    gap: 0.75rem 1.25rem;
-    margin-top: 1.25rem;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    gap: 8px !important;
+    margin-top: 1.25rem !important;
   }
 
   .trust-item {
-    font-size: 0.75rem;
-    gap: 6px;
+    background: #FFFFFF !important;
+    padding: 6px 14px !important;
+    border-radius: 9999px !important;
+    border: 1px solid #FCE8EC !important;
+    font-size: 0.75rem !important;
+    box-shadow: 0 2px 8px rgba(200, 106, 123, 0.08) !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    width: fit-content !important;
   }
 
   .trust-icon {
-    width: 24px;
-    height: 24px;
+    width: 22px;
+    height: 22px;
     font-size: 0.75rem;
   }
 
@@ -3322,17 +3393,19 @@ textarea.form-control {
   }
 
   .floating-circle-badge {
-    top: 10px;
-    right: 10px;
+    top: 14px;
+    right: 14px;
     width: 70px;
     height: 70px;
     padding: 4px;
+    z-index: 5;
   }
 
   .floating-circle-badge .badge-val {
     font-size: 0.85rem;
   }
 }
+
 
 
 
