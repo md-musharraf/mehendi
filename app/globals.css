@@ -1456,7 +1456,7 @@ textarea.form-control {
     padding: var(--spacing-8);
     box-shadow: -10px 0 30px rgba(0,0,0,0.15);
     transition: right var(--transition-normal);
-    z-index: 1000;
+    z-index: 2000 !important;
     gap: var(--spacing-6);
   }
   
@@ -3113,6 +3113,56 @@ textarea.form-control {
   text-decoration: none;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+/* Cart Icon Button & Perfectly Positioned Badge */
+.cart-icon-btn {
+  position: relative !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 40px !important;
+  height: 40px !important;
+  border-radius: 50% !important;
+  color: var(--color-text) !important;
+  text-decoration: none !important;
+  transition: background 0.2s ease !important;
+}
+
+.cart-icon-btn:hover {
+  background: rgba(0, 0, 0, 0.05) !important;
+}
+
+.cart-badge {
+  position: absolute !important;
+  top: 2px !important;
+  right: 2px !important;
+  width: 18px !important;
+  height: 18px !important;
+  background-color: var(--color-accent, #C86A7B) !important;
+  color: #FFFFFF !important;
+  border-radius: 50% !important;
+  font-size: 0.7rem !important;
+  font-weight: 700 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  line-height: 1 !important;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2) !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+/* Mobile Menu Backdrop */
+.nav-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(4px);
+  z-index: 1999;
 }
 
 /* Hero Section Padding & Layout */

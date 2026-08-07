@@ -309,7 +309,7 @@ function MainAppContent() {
         <div className="container flex items-center justify-between py-4">
           <a href="#hero" className="nav-brand-glowora">
             <Flower className="w-6 h-6 text-accent" />
-            <span>{settings.businessName || 'Nilu Mehendi Art'}</span>
+            <span>Nilu Mehendi Art</span>
           </a>
           
           <div className={`nav-menu ${mobileMenuOpen ? 'active' : ''} flex items-center gap-2`}>
@@ -326,9 +326,9 @@ function MainAppContent() {
             <a href="/admin" className="p-2 rounded-full hover:bg-black/5" title="Admin Dashboard">
               <User className="w-5 h-5 text-gray-700" />
             </a>
-            <a href="#products" className="p-2 rounded-full hover:bg-black/5 relative" title="Shop Cart">
+            <a href="#products" className="cart-icon-btn" title="Shop Cart">
               <ShoppingBag className="w-5 h-5 text-gray-700" />
-              <span className="absolute top-1 right-1 w-4 h-4 bg-accent text-white rounded-full text-xs flex items-center justify-center font-bold">3</span>
+              <span className="cart-badge">3</span>
             </a>
 
             <button className="hamburger md:hidden" onClick={() => setMobileMenuOpen(!mobileMenuOpen)} aria-label="Toggle Menu">
@@ -337,6 +337,11 @@ function MainAppContent() {
           </div>
         </div>
       </nav>
+
+      {/* MOBILE MENU BACKDROP */}
+      {mobileMenuOpen && (
+        <div className="nav-backdrop" onClick={() => setMobileMenuOpen(false)}></div>
+      )}
 
       {/* FLOATING WHATSAPP FAB */}
       <motion.a
