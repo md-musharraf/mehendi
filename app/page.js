@@ -2,55 +2,48 @@
 
 export const dynamic = 'force-dynamic';
 
-import React, { useState, useEffect, Component } from 'react';
-import { motion, AnimatePresence, useScroll, useTransform } from 'framer-motion';
+import React, { useState, useEffect, useRef, useCallback, Component } from 'react';
 import {
-  Palette, GraduationCap, ShoppingBag, Tag, Image as ImageIcon,
-  MessageCircle, Settings, CheckCircle, AlertCircle, Clock, Star,
-  Quote, Phone, Mail, MapPin, Instagram, Facebook, Menu, X,
-  ChevronLeft, ChevronRight, ZoomIn, Sparkles, Flower, Moon, Sun, Crown,
-  Search, User, Heart, ArrowRight, Play, ShieldCheck, Leaf
+  motion, AnimatePresence, useScroll, useSpring,
+  useMotionValueEvent, useReducedMotion, useInView
+} from 'framer-motion';
+import {
+  GraduationCap, ShoppingBag, MessageCircle, CheckCircle, AlertCircle,
+  Clock, Star, Quote, Phone, Mail, MapPin, Instagram, Facebook, Menu, X,
+  ChevronLeft, ChevronRight, ZoomIn, Sparkles, Flower, Search,
+  Heart, ArrowRight, ShieldCheck, Leaf, Users, Award, Send, ArrowUpRight
 } from 'lucide-react';
 import {
   defaultServices, defaultClasses, defaultProducts,
   defaultGallery, defaultTestimonials, defaultOffers, defaultSettings
 } from '@/lib/defaultData';
 
-// --- REACT ERROR BOUNDARY TO PREVENT WHITE SCREEN ---
+/* ============================================================
+   ERROR BOUNDARY — safaid screen se bachne ke liye
+   ============================================================ */
 class ErrorBoundary extends Component {
   constructor(props) {
     super(props);
-    this.state = { hasError: false, error: null };
+    this.state = { hasError: false };
   }
-
-  static getDerivedStateFromError(error) {
-    return { hasError: true, error };
+  static getDerivedStateFromError() {
+    return { hasError: true };
   }
-
   componentDidCatch(error, errorInfo) {
-    console.error('App ErrorBoundary caught an error:', error, errorInfo);
+    console.error('App ErrorBoundary:', error, errorInfo);
   }
-
   render() {
     if (this.state.hasError) {
       return (
-        <div style={{ padding: '40px', textAlign: 'center', fontFamily: 'sans-serif' }}>
-          <h2 style={{ color: '#6B1110' }}>Nilu Mehendi Art</h2>
-          <p style={{ color: '#4A0E17' }}>Loading studio experience...</p>
+        <div className="boundary-fallback">
+          <Flower className="boundary-icon" />
+          <h2>Nilu Mehendi Art</h2>
+          <p>Thoda technical issue aa gaya. Page refresh kar lijiye.</p>
           <button
+            className="btn btn-primary"
             onClick={() => { this.setState({ hasError: false }); window.location.reload(); }}
-            style={{
-              marginTop: '20px',
-              padding: '10px 24px',
-              backgroundColor: '#6B1110',
-              color: '#FFF',
-              border: 'none',
-              borderRadius: '8px',
-              cursor: 'pointer',
-              fontWeight: 'bold'
-            }}
           >
-            Refresh Page
+            Refresh Karein
           </button>
         </div>
       );
@@ -59,38 +52,142 @@ class ErrorBoundary extends Component {
   }
 }
 
-// --- SAFE FRAMER MOTION VARIANTS ---
-const fadeIn = {
-  hidden: { opacity: 0, y: 20 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.5 } }
+/* ============================================================
+   MOTION PRESETS — 150–320ms, sirf transform + opacity
+   ============================================================ */
+const EASE = [0.22, 1, 0.36, 1];
+
+const riseIn = {
+  hidden: { opacity: 0, y: 24 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.5, ease: EASE } }
 };
 
-const fadeInLeft = {
-  hidden: { opacity: 0, x: -40 },
-  visible: { opacity: 1, x: 0, transition: { duration: 0.5 } }
+const slideLeft = {
+  hidden: { opacity: 0, x: -28 },
+  show: { opacity: 1, x: 0, transition: { duration: 0.5, ease: EASE } }
 };
 
-const fadeInRight = {
-  hidden: { opacity: 0, x: 40 },
-  visible: { opacity: 1, x: 0, transition: { duration: 0.5 } }
+const slideRight = {
+  hidden: { opacity: 0, x: 28 },
+  show: { opacity: 1, x: 0, transition: { duration: 0.5, ease: EASE } }
 };
 
-const scaleUp = {
-  hidden: { opacity: 0, scale: 0.9 },
-  visible: { opacity: 1, scale: 1, transition: { duration: 0.5 } }
+const popIn = {
+  hidden: { opacity: 0, scale: 0.94 },
+  show: { opacity: 1, scale: 1, transition: { duration: 0.45, ease: EASE } }
 };
 
-const wordAnimation = {
-  hidden: { opacity: 0, y: 30 },
-  visible: (i) => ({
-    opacity: 1,
-    y: 0,
-    transition: { delay: i * 0.08, duration: 0.5 }
-  })
+// Stagger: bachche ek-ek karke aate hain, saath nahi
+const staggerParent = {
+  hidden: {},
+  show: { transition: { staggerChildren: 0.07, delayChildren: 0.05 } }
 };
+
+// Har section ke liye ek hi jagah viewport config
+const VIEWPORT = { once: true, amount: 0.15, margin: '0px 0px -60px 0px' };
+
+/* Reveal wrapper — reduced-motion respect karta hai */
+function Reveal({ children, variants = riseIn, className = '', as = 'div', ...rest }) {
+  const reduce = useReducedMotion();
+  const MotionTag = motion[as] || motion.div;
+  if (reduce) {
+    const Tag = as;
+    return <Tag className={className} {...rest}>{children}</Tag>;
+  }
+  return (
+    <MotionTag
+      className={className}
+      variants={variants}
+      initial="hidden"
+      whileInView="show"
+      viewport={VIEWPORT}
+      {...rest}
+    >
+      {children}
+    </MotionTag>
+  );
+}
+
+/* ============================================================
+   COUNT-UP — number tab badhta hai jab screen par aata hai
+   (matlab wala animation: "500+ brides" ka weight mehsoos ho)
+   ============================================================ */
+function CountUp({ value, suffix = '', duration = 1400 }) {
+  const ref = useRef(null);
+  const inView = useInView(ref, { once: true, amount: 0.5 });
+  const reduce = useReducedMotion();
+  const [display, setDisplay] = useState(0);
+
+  useEffect(() => {
+    if (!inView) return;
+    if (reduce) { setDisplay(value); return; }
+
+    let raf;
+    const start = performance.now();
+    const tick = (now) => {
+      const p = Math.min((now - start) / duration, 1);
+      // easeOutExpo — tezi se shuru, dheere khatam
+      const eased = p === 1 ? 1 : 1 - Math.pow(2, -10 * p);
+      setDisplay(Math.round(value * eased));
+      if (p < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [inView, value, duration, reduce]);
+
+  return <span ref={ref}>{display.toLocaleString('en-IN')}{suffix}</span>;
+}
+
+/* ============================================================
+   SCROLL LOCK — drawer/lightbox khulne par background scroll band
+   ============================================================ */
+function useScrollLock(locked) {
+  useEffect(() => {
+    if (!locked) return;
+    const y = window.scrollY;
+    const { body } = document;
+    const prev = {
+      position: body.style.position,
+      top: body.style.top,
+      width: body.style.width,
+      overflow: body.style.overflow
+    };
+    body.style.position = 'fixed';
+    body.style.top = `-${y}px`;
+    body.style.width = '100%';
+    body.style.overflow = 'hidden';
+    return () => {
+      body.style.position = prev.position;
+      body.style.top = prev.top;
+      body.style.width = prev.width;
+      body.style.overflow = prev.overflow;
+      window.scrollTo(0, y);
+    };
+  }, [locked]);
+}
+
+/* Halka sa haptic — sirf important confirmations par */
+function buzz(ms = 8) {
+  if (typeof navigator !== 'undefined' && navigator.vibrate) navigator.vibrate(ms);
+}
+
+const SECTION_IDS = [
+  'hero', 'categories', 'about', 'services',
+  'classes', 'products', 'gallery', 'testimonials', 'contact'
+];
+
+const NAV_LINKS = [
+  { id: 'hero', label: 'Home' },
+  { id: 'about', label: 'Humare Baare Mein' },
+  { id: 'services', label: 'Services' },
+  { id: 'classes', label: 'Classes' },
+  { id: 'products', label: 'Shop' },
+  { id: 'gallery', label: 'Gallery' },
+  { id: 'contact', label: 'Contact' }
+];
 
 function MainAppContent() {
-  // --- STATE MANAGEMENT ---
+  /* ---------------- DATA STATE ---------------- */
   const [services, setServices] = useState(defaultServices);
   const [classesList, setClassesList] = useState(defaultClasses);
   const [products, setProducts] = useState(defaultProducts);
@@ -99,1016 +196,1210 @@ function MainAppContent() {
   const [offer, setOffer] = useState(defaultOffers[0]);
   const [settings, setSettings] = useState(defaultSettings);
 
+  /* ---------------- UI STATE ---------------- */
   const [productFilter, setProductFilter] = useState('all');
   const [galleryFilter, setGalleryFilter] = useState('all');
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [scrolledNav, setScrolledNav] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState('hero');
+  const [barHidden, setBarHidden] = useState(false);
 
-  const stainStages = [
-    { hour: '0h', title: 'Fresh Paste', colorName: 'Dark Olive Paste', desc: 'Paste freshly applied. Keep dry for 4-6 hours for deep absorption.', classSuffix: '0h' },
-    { hour: '12h', title: 'Fresh Stain', colorName: 'Bright Orange', desc: 'Paste removed. Avoid water! Apply eucalyptus oil or balm.', classSuffix: '12h' },
-    { hour: '24h', title: 'Oxidizing Stain', colorName: 'Deep Crimson Red', desc: 'Natural lawsone dye oxidizes into rich mahogany red tones.', classSuffix: '24h' },
-    { hour: '48h', title: 'Peak Maturity', colorName: 'Royal Dark Mahogany', desc: 'Full stain depth achieved. Radiates deep mahogany color for weeks.', classSuffix: '48h' }
-  ];
-
-  // CLIENT-SIDE MOUNT GUARD - prevents hydration mismatch
-  const [isMounted, setIsMounted] = useState(false);
-
-  // Lightbox State
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState(0);
   const [lightboxItems, setLightboxItems] = useState([]);
 
-  // Form State
   const [regForm, setRegForm] = useState({ name: '', phone: '', email: '', classPref: '', message: '' });
   const [contactForm, setContactForm] = useState({ name: '', phone: '', message: '' });
-
-  // Toast State
   const [toasts, setToasts] = useState([]);
-
-  // Countdown State
   const [countdown, setCountdown] = useState({ days: '00', hours: '00', mins: '00', secs: '00' });
 
-  // SAFE WINDOW SCROLL PARALLAX - Only activate after mount to prevent hydration mismatch
-  const { scrollY } = useScroll();
-  const heroBgY = useTransform(scrollY, [0, 500], [0, 150]);
-  const heroTextY = useTransform(scrollY, [0, 500], [0, 200]);
-  const heroOpacity = useTransform(scrollY, [0, 400], [1, 0]);
+  const reduce = useReducedMotion();
 
-  // Mark as mounted after hydration
-  useEffect(() => {
-    setIsMounted(true);
+  /* ---------------- SCROLL PROGRESS BAR ---------------- */
+  const { scrollYProgress, scrollY } = useScroll();
+  const progressX = useSpring(scrollYProgress, { stiffness: 260, damping: 40, restDelta: 0.001 });
+
+  /* Bottom bar: neeche scroll par chhup jaaye, upar par wapas —
+     padhte waqt screen khaali rahe, lekin CTA hamesha ek swipe door ho */
+  const lastY = useRef(0);
+  useMotionValueEvent(scrollY, 'change', (y) => {
+    const goingDown = y > lastY.current;
+    if (y > 400 && goingDown !== barHidden) setBarHidden(goingDown);
+    if (y <= 400 && barHidden) setBarHidden(false);
+    lastY.current = y;
+  });
+
+  useScrollLock(menuOpen || lightboxOpen);
+
+  /* ---------------- TOASTS ---------------- */
+  const showToast = useCallback((message, type = 'success') => {
+    const id = Date.now() + Math.random();
+    setToasts((prev) => [...prev, { id, message, type }]);
+    setTimeout(() => setToasts((prev) => prev.filter((t) => t.id !== id)), 3500);
   }, []);
 
-  // --- TOAST NOTIFICATIONS ---
-  const showToast = (message, type = 'success') => {
-    const id = Date.now();
-    setToasts((prev) => [...prev, { id, message, type }]);
-    setTimeout(() => {
-      setToasts((prev) => prev.filter((t) => t.id !== id));
-    }, 3500);
-  };
-
-  // --- FETCH DATA FROM MONGODB APIS SAFELY ---
+  /* ---------------- API FETCH ---------------- */
   useEffect(() => {
     let active = true;
-    async function fetchData() {
-      try {
-        const [resSrv, resCls, resPrd, resOff, resGal, resTst, resSet] = await Promise.all([
-          fetch('/api/services').then(r => r.ok ? r.json() : null).catch(() => null),
-          fetch('/api/classes').then(r => r.ok ? r.json() : null).catch(() => null),
-          fetch('/api/products').then(r => r.ok ? r.json() : null).catch(() => null),
-          fetch('/api/offers').then(r => r.ok ? r.json() : null).catch(() => null),
-          fetch('/api/gallery').then(r => r.ok ? r.json() : null).catch(() => null),
-          fetch('/api/testimonials').then(r => r.ok ? r.json() : null).catch(() => null),
-          fetch('/api/settings').then(r => r.ok ? r.json() : null).catch(() => null)
-        ]);
+    const get = (url) => fetch(url).then(r => (r.ok ? r.json() : null)).catch(() => null);
 
-        if (!active) return;
+    (async () => {
+      const [srv, cls, prd, off, gal, tst, set] = await Promise.all([
+        get('/api/services'), get('/api/classes'), get('/api/products'),
+        get('/api/offers'), get('/api/gallery'), get('/api/testimonials'),
+        get('/api/settings')
+      ]);
+      if (!active) return;
 
-        if (Array.isArray(resSrv) && resSrv.length > 0) setServices(resSrv);
-        if (Array.isArray(resCls) && resCls.length > 0) setClassesList(resCls);
-        if (Array.isArray(resPrd) && resPrd.length > 0) setProducts(resPrd);
-        if (Array.isArray(resOff) && resOff.length > 0) {
-          const activeOffer = resOff.find(o => o.isActive) || resOff[0];
-          if (activeOffer) setOffer(activeOffer);
-        }
-        if (Array.isArray(resGal) && resGal.length > 0) setGallery(resGal);
-        if (Array.isArray(resTst) && resTst.length > 0) setTestimonials(resTst);
-        if (resSet && resSet.businessName) setSettings(resSet);
-      } catch (err) {
-        console.warn('API fetch handled safely:', err);
-      }
-    }
-    fetchData();
+      if (Array.isArray(srv) && srv.length) setServices(srv);
+      if (Array.isArray(cls) && cls.length) setClassesList(cls);
+      if (Array.isArray(prd) && prd.length) setProducts(prd);
+      if (Array.isArray(off) && off.length) setOffer(off.find(o => o.isActive) || off[0]);
+      if (Array.isArray(gal) && gal.length) setGallery(gal);
+      if (Array.isArray(tst) && tst.length) setTestimonials(tst);
+      if (set && set.businessName) setSettings(set);
+    })();
+
     return () => { active = false; };
   }, []);
 
-  // --- NAVBAR SCROLL DETECTOR ---
+  /* ---------------- ACTIVE SECTION (IntersectionObserver, scroll handler nahi) ---------------- */
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolledNav(window.scrollY > 50);
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter(e => e.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+        if (visible) setActiveSection(visible.target.id);
+      },
+      { rootMargin: '-45% 0px -45% 0px', threshold: [0, 0.25, 0.5, 1] }
+    );
 
-      const sections = ['hero', 'about', 'offers', 'services', 'classes', 'products', 'gallery', 'testimonials', 'contact'];
-      for (const secId of sections) {
-        const el = document.getElementById(secId);
-        if (el) {
-          const top = el.offsetTop - 150;
-          const height = el.offsetHeight;
-          if (window.scrollY >= top && window.scrollY < top + height) {
-            setActiveSection(secId);
-            break;
-          }
-        }
-      }
-    };
-
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
+    SECTION_IDS.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    });
+    return () => observer.disconnect();
   }, []);
 
-  // --- SAFE COUNTDOWN TIMER ---
+  /* ---------------- COUNTDOWN ---------------- */
   useEffect(() => {
-    if (!offer || !offer.validUntil || !offer.isActive) return;
+    if (!offer?.validUntil || !offer.isActive) return;
+    const target = new Date(offer.validUntil).getTime();
+    if (isNaN(target)) return;
 
-    const targetTime = new Date(offer.validUntil).getTime();
-    if (isNaN(targetTime)) return;
-
-    const timer = setInterval(() => {
-      const now = new Date().getTime();
-      const distance = targetTime - now;
-
+    const pad = (n) => (isNaN(n) ? '00' : String(n).padStart(2, '0'));
+    const tick = () => {
+      const distance = target - Date.now();
       if (distance <= 0) {
-        clearInterval(timer);
         setCountdown({ days: '00', hours: '00', mins: '00', secs: '00' });
-        return;
+        return false;
       }
-
-      const days = Math.floor(distance / (1000 * 60 * 60 * 24));
-      const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-      const mins = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
-      const secs = Math.floor((distance % (1000 * 60)) / 1000);
-
       setCountdown({
-        days: isNaN(days) ? '00' : days.toString().padStart(2, '0'),
-        hours: isNaN(hours) ? '00' : hours.toString().padStart(2, '0'),
-        mins: isNaN(mins) ? '00' : mins.toString().padStart(2, '0'),
-        secs: isNaN(secs) ? '00' : secs.toString().padStart(2, '0')
+        days: pad(Math.floor(distance / 86400000)),
+        hours: pad(Math.floor((distance % 86400000) / 3600000)),
+        mins: pad(Math.floor((distance % 3600000) / 60000)),
+        secs: pad(Math.floor((distance % 60000) / 1000))
       });
-    }, 1000);
+      return true;
+    };
 
+    tick();
+    const timer = setInterval(() => { if (!tick()) clearInterval(timer); }, 1000);
     return () => clearInterval(timer);
   }, [offer]);
 
-  // --- LIGHTBOX CONTROLS ---
+  /* ---------------- LIGHTBOX ---------------- */
   const openLightbox = (index, items) => {
     setLightboxIndex(index);
     setLightboxItems(items);
     setLightboxOpen(true);
   };
+  const stepLightbox = useCallback((dir) => {
+    setLightboxIndex((i) => (i + dir + lightboxItems.length) % lightboxItems.length);
+  }, [lightboxItems.length]);
 
-  const closeLightbox = () => {
-    setLightboxOpen(false);
-  };
+  useEffect(() => {
+    if (!lightboxOpen) return;
+    const onKey = (e) => {
+      if (e.key === 'Escape') setLightboxOpen(false);
+      if (e.key === 'ArrowRight') stepLightbox(1);
+      if (e.key === 'ArrowLeft') stepLightbox(-1);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [lightboxOpen, stepLightbox]);
 
-  // --- FORM SUBMISSIONS ---
+  /* Drawer band ho Escape se */
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (e) => { if (e.key === 'Escape') setMenuOpen(false); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [menuOpen]);
+
+  /* ---------------- HELPERS ---------------- */
+  const waNumber = settings.whatsapp ? settings.whatsapp.replace(/[^0-9]/g, '') : '919204261238';
+  const wa = (text) => `https://wa.me/${waNumber}?text=${encodeURIComponent(text)}`;
+  const fallbackImg = '/assets/hero_mehendi.png';
+
+  const filteredProducts = productFilter === 'all'
+    ? products
+    : products.filter(p => p.category === productFilter);
+
+  const normalizedGallery = gallery.map(g => ({ ...g, image: g.image || g.url || fallbackImg }));
+  const filteredGallery = galleryFilter === 'all'
+    ? normalizedGallery
+    : normalizedGallery.filter(g => g.category === galleryFilter);
+
+  /* ---------------- FORMS ---------------- */
   const handleClassRegister = async (e) => {
     e.preventDefault();
     if (!regForm.name || !regForm.phone || !regForm.classPref) {
-      showToast('Please fill required fields (Name, Phone, Class)', 'error');
+      showToast('Naam, phone aur workshop — teeno bharna zaroori hai', 'error');
       return;
     }
-
+    buzz();
     try {
       await fetch('/api/registrations', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(regForm)
       });
-      showToast(`Registered for ${regForm.classPref}!`);
-      
-      const waNum = settings.whatsapp ? settings.whatsapp.replace(/[^0-9]/g, '') : '91XXXXXXXXXX';
-      const waMsg = encodeURIComponent(`Hi! I've registered for ${regForm.classPref}.\nName: ${regForm.name}\nPhone: ${regForm.phone}\nMessage: ${regForm.message || ''}`);
-      window.open(`https://wa.me/${waNum}?text=${waMsg}`, '_blank');
-      
-      setRegForm({ name: '', phone: '', email: '', classPref: '', message: '' });
-    } catch (err) {
-      showToast('Registration submitted!', 'success');
+    } catch {
+      /* offline ho to bhi WhatsApp par bhej dete hain */
     }
+    showToast(`${regForm.classPref} ke liye seat book ho gayi!`);
+    window.open(wa(
+      `Namaste! Maine ${regForm.classPref} ke liye register kiya hai.\nNaam: ${regForm.name}\nPhone: ${regForm.phone}\n${regForm.message ? `Message: ${regForm.message}` : ''}`
+    ), '_blank', 'noopener');
+    setRegForm({ name: '', phone: '', email: '', classPref: '', message: '' });
   };
 
   const handleContactSubmit = (e) => {
     e.preventDefault();
     if (!contactForm.name || !contactForm.phone) {
-      showToast('Please enter your Name and Phone', 'error');
+      showToast('Apna naam aur phone number likhiye', 'error');
       return;
     }
-
-    showToast('Redirecting to WhatsApp...');
-    const waNum = settings.whatsapp ? settings.whatsapp.replace(/[^0-9]/g, '') : '91XXXXXXXXXX';
-    const waMsg = encodeURIComponent(`Hi ${settings.businessName}!\nName: ${contactForm.name}\nPhone: ${contactForm.phone}\nMessage: ${contactForm.message || ''}`);
-    window.open(`https://wa.me/${waNum}?text=${waMsg}`, '_blank');
+    buzz();
+    showToast('WhatsApp khol rahe hain...');
+    window.open(wa(
+      `Namaste ${settings.businessName}!\nNaam: ${contactForm.name}\nPhone: ${contactForm.phone}\n${contactForm.message ? `Message: ${contactForm.message}` : ''}`
+    ), '_blank', 'noopener');
     setContactForm({ name: '', phone: '', message: '' });
   };
 
-  const waNumberClean = settings.whatsapp ? settings.whatsapp.replace(/[^0-9]/g, '') : '919204261238';
-  const fallbackImg = "/assets/hero_mehendi.png";
+  /* ---------------- CONTENT DATA ---------------- */
+  const stainStages = [
+    { hour: '0h', title: 'Taaza Paste', color: 'Gehra Olive', desc: 'Paste abhi lagaya hai. 4–6 ghante sookha rakhein, rang utna hi gehra chadhega.', suffix: '0h' },
+    { hour: '12h', title: 'Pehla Rang', color: 'Chamakta Orange', desc: 'Paste hata dein. Paani se bachein — eucalyptus oil ya balm lagayein.', suffix: '12h' },
+    { hour: '24h', title: 'Rang Pakadta Hai', color: 'Gehra Laal', desc: 'Henna ka natural lawsone oxidise hota hai aur rang mahogany ki taraf jaata hai.', suffix: '24h' },
+    { hour: '48h', title: 'Pura Nikhaar', color: 'Royal Mahogany', desc: 'Ab rang apne peak par hai. Hafton tak yahi gehra mahogany bana rehta hai.', suffix: '48h' }
+  ];
 
-  const filteredProducts = productFilter === 'all' ? products : products.filter(p => p.category === productFilter);
-  const normalizedGallery = gallery.map(g => ({ ...g, image: g.image || g.url || fallbackImg }));
-  const filteredGallery = galleryFilter === 'all' ? normalizedGallery : normalizedGallery.filter(g => g.category === galleryFilter);
+  const categories = [
+    { title: 'Bridal Mehendi', count: '12 Packages', img: '/assets/bridal_mehendi.png' },
+    { title: 'Arabic Fusion', count: '18 Designs', img: '/assets/hero_mehendi.png' },
+    { title: 'Organic Cones', count: '15 Products', img: '/assets/products_collection.png' },
+    { title: 'Henna Oils', count: '10 Products', img: '/assets/products_collection.png' },
+    { title: 'Bridal Kits', count: '8 Kits', img: '/assets/mehendi_artist.png' }
+  ];
 
-  const heroWords = ["Transform", "Your", "Hands", "Into", "Art"];
+  const trustItems = [
+    { icon: Leaf, title: '100% Natural', sub: 'Koi chemical nahi' },
+    { icon: Sparkles, title: 'Expert Artist', sub: '5+ saal ka tajurba' },
+    { icon: ShieldCheck, title: 'Rang ki Guarantee', sub: 'Gehra mahogany' }
+  ];
+
+  const stats = [
+    { value: 500, suffix: '+', label: 'Khush Dulhanein', icon: Heart },
+    { value: 5, suffix: '+', label: 'Saal ka Tajurba', icon: Award },
+    { value: 1000, suffix: '+', label: 'Unique Designs', icon: Sparkles },
+    { value: 50, suffix: '+', label: 'Workshops', icon: Users }
+  ];
+
+  const productTabs = [
+    { id: 'all', label: 'Sabhi' },
+    { id: 'powder', label: 'Powder' },
+    { id: 'oil', label: 'Oil' },
+    { id: 'accessories', label: 'Accessories' },
+    { id: 'kits', label: 'Kits' }
+  ];
+
+  const galleryTabs = [
+    { id: 'all', label: 'Sabhi' },
+    { id: 'bridal', label: 'Bridal' },
+    { id: 'party', label: 'Party' },
+    { id: 'festival', label: 'Festival' },
+    { id: 'custom', label: 'Custom' }
+  ];
 
   return (
     <div className="app-wrapper">
-      
-      {/* 1. GLOWORA NAVBAR */}
+
+      {/* ===== SCROLL PROGRESS — page kitna padha, seedha upar dikhta hai ===== */}
+      <motion.div className="scroll-progress" style={{ scaleX: reduce ? 1 : progressX }} aria-hidden="true" />
+
+      {/* ===================== NAVBAR ===================== */}
       <nav className="navbar">
-        <div className="container flex items-center justify-between py-4">
-          <a href="#hero" className="nav-brand-glowora">
-            <Flower className="w-6 h-6 text-accent" />
-            <span>Nilu Mehendi Art</span>
+        <div className="container nav-inner">
+          <a href="#hero" className="nav-brand-glowora" onClick={() => setMenuOpen(false)}>
+            <span className="brand-mark"><Flower /></span>
+            <span className="brand-text">Nilu Mehendi Art</span>
           </a>
-          
-          <div className={`nav-menu ${mobileMenuOpen ? 'active' : ''} flex items-center gap-2`}>
-            <a href="#hero" className={`glowora-nav-link ${activeSection === 'hero' ? 'active' : ''}`} onClick={() => setMobileMenuOpen(false)}>Home</a>
-            <a href="#about" className={`glowora-nav-link ${activeSection === 'about' ? 'active' : ''}`} onClick={() => setMobileMenuOpen(false)}>About Us</a>
-            <a href="#services" className={`glowora-nav-link ${activeSection === 'services' ? 'active' : ''}`} onClick={() => setMobileMenuOpen(false)}>Services</a>
-            <a href="#classes" className={`glowora-nav-link ${activeSection === 'classes' ? 'active' : ''}`} onClick={() => setMobileMenuOpen(false)}>Classes</a>
-            <a href="#products" className={`glowora-nav-link ${activeSection === 'products' ? 'active' : ''}`} onClick={() => setMobileMenuOpen(false)}>Shop</a>
-            <a href="#gallery" className={`glowora-nav-link ${activeSection === 'gallery' ? 'active' : ''}`} onClick={() => setMobileMenuOpen(false)}>Gallery</a>
-            <a href="#contact" className={`glowora-nav-link ${activeSection === 'contact' ? 'active' : ''}`} onClick={() => setMobileMenuOpen(false)}>Contact</a>
+
+          {/* Desktop links */}
+          <div className="nav-links-desktop">
+            {NAV_LINKS.map((link) => (
+              <a
+                key={link.id}
+                href={`#${link.id}`}
+                className={`glowora-nav-link ${activeSection === link.id ? 'active' : ''}`}
+              >
+                {link.label}
+                {activeSection === link.id && !reduce && (
+                  <motion.span layoutId="nav-pill" className="nav-pill" transition={{ duration: 0.3, ease: EASE }} />
+                )}
+              </a>
+            ))}
           </div>
 
-          <div className="flex items-center gap-4">
-            <a href="/admin" className="p-2 rounded-full hover:bg-black/5" title="Admin Dashboard">
-              <User className="w-5 h-5 text-gray-700" />
+          <div className="nav-actions">
+            <a href={wa('Namaste! Mujhe mehendi ke baare mein poochhna hai.')}
+              target="_blank" rel="noopener noreferrer"
+              className="icon-btn nav-wa-btn" aria-label="WhatsApp par baat karein">
+              <MessageCircle />
             </a>
-            <a href="#products" className="cart-icon-btn" title="Shop Cart">
-              <ShoppingBag className="w-5 h-5 text-gray-700" />
-              <span className="cart-badge">3</span>
+            <a href="/admin" className="icon-btn hide-on-mobile" aria-label="Admin Dashboard">
+              <Search />
             </a>
-
-            <button className="hamburger md:hidden" onClick={() => setMobileMenuOpen(!mobileMenuOpen)} aria-label="Toggle Menu">
-              {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+            <button
+              className="icon-btn hamburger"
+              onClick={() => setMenuOpen(v => !v)}
+              aria-label={menuOpen ? 'Menu band karein' : 'Menu kholein'}
+              aria-expanded={menuOpen}
+            >
+              {menuOpen ? <X /> : <Menu />}
             </button>
           </div>
         </div>
       </nav>
 
-      {/* MOBILE MENU BACKDROP */}
-      {mobileMenuOpen && (
-        <div className="nav-backdrop" onClick={() => setMobileMenuOpen(false)}></div>
-      )}
+      {/* ===================== MOBILE DRAWER ===================== */}
+      <AnimatePresence>
+        {menuOpen && (
+          <>
+            <motion.div
+              className="nav-backdrop"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              onClick={() => setMenuOpen(false)}
+            />
+            <motion.aside
+              className="nav-drawer"
+              initial={{ x: '100%' }}
+              animate={{ x: 0 }}
+              exit={{ x: '100%' }}
+              transition={{ type: 'spring', stiffness: 380, damping: 38 }}
+            >
+              <div className="drawer-head">
+                <span className="drawer-title">Menu</span>
+                <button className="icon-btn" onClick={() => setMenuOpen(false)} aria-label="Menu band karein">
+                  <X />
+                </button>
+              </div>
 
-      {/* FLOATING WHATSAPP FAB */}
-      <motion.a
-        whileHover={{ scale: 1.12 }}
-        whileTap={{ scale: 0.95 }}
-        href={`https://wa.me/${waNumberClean}?text=${encodeURIComponent("Hi! I'm interested in your mehendi services.")}`}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="fab-whatsapp"
-        aria-label="Chat on WhatsApp"
-      >
-        <MessageCircle className="fab-icon" />
-      </motion.a>
+              <motion.nav
+                className="drawer-links"
+                variants={staggerParent}
+                initial="hidden"
+                animate="show"
+              >
+                {NAV_LINKS.map((link) => (
+                  <motion.a
+                    key={link.id}
+                    href={`#${link.id}`}
+                    variants={slideRight}
+                    className={`drawer-link ${activeSection === link.id ? 'active' : ''}`}
+                    onClick={() => setMenuOpen(false)}
+                  >
+                    <span>{link.label}</span>
+                    <ArrowUpRight className="drawer-link-icon" />
+                  </motion.a>
+                ))}
+              </motion.nav>
 
-      {/* TOAST NOTIFICATIONS */}
-      <div className="toast-container">
-        <AnimatePresence>
+              <div className="drawer-foot">
+                <a href={wa('Namaste! Mujhe mehendi session book karna hai.')}
+                  target="_blank" rel="noopener noreferrer" className="btn btn-primary btn-block">
+                  <MessageCircle className="btn-icon" /> WhatsApp par Book Karein
+                </a>
+                <div className="drawer-social">
+                  <a href={settings.instagram || '#'} target="_blank" rel="noreferrer" className="icon-btn" aria-label="Instagram"><Instagram /></a>
+                  <a href={settings.facebook || '#'} target="_blank" rel="noreferrer" className="icon-btn" aria-label="Facebook"><Facebook /></a>
+                  <a href="/admin" className="icon-btn" aria-label="Admin"><Search /></a>
+                </div>
+              </div>
+            </motion.aside>
+          </>
+        )}
+      </AnimatePresence>
+
+      {/* ===================== TOASTS ===================== */}
+      <div className="toast-container" role="status" aria-live="polite">
+        <AnimatePresence initial={false}>
           {toasts.map((toast) => (
             <motion.div
               key={toast.id}
-              initial={{ opacity: 0, x: -50 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -50 }}
-              className={`toast show ${toast.type}`}
+              layout
+              initial={{ opacity: 0, y: -16, scale: 0.96 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -12, scale: 0.96, transition: { duration: 0.18 } }}
+              transition={{ duration: 0.28, ease: EASE }}
+              className={`toast ${toast.type}`}
             >
-              {toast.type === 'success' ? <CheckCircle className="toast-icon toast-icon-success" /> : <AlertCircle className="toast-icon toast-icon-error" />}
+              {toast.type === 'success'
+                ? <CheckCircle className="toast-icon toast-icon-success" />
+                : <AlertCircle className="toast-icon toast-icon-error" />}
               <span>{toast.message}</span>
             </motion.div>
           ))}
         </AnimatePresence>
       </div>
 
-      {/* 2. GLOWORA HERO SECTION */}
+      {/* ===================== HERO ===================== */}
       <section className="hero-glowora" id="hero">
         <div className="container">
           <div className="glowora-hero-grid">
-            
-            {/* Left Content */}
-            <motion.div initial={{ opacity: 0, x: -30 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.6 }}>
-              <span className="glowora-pill-tag">New Collection</span>
 
-              <h1 className="glowora-title text-5xl md:text-6xl leading-tight mb-6">
-                Reveal Your <br />
-                <span className="glowora-italic">Natural</span> Stain
-              </h1>
+            <motion.div variants={staggerParent} initial="hidden" animate="show" className="hero-copy">
+              <motion.span variants={riseIn} className="glowora-pill-tag">
+                <Sparkles className="pill-icon" /> Naya Bridal Collection
+              </motion.span>
 
-              <p className="text-gray-600 text-lg mb-8 max-w-lg leading-relaxed">
-                Discover organic mehendi artistry that enhances your bridal beauty. Gentle, 100% natural, stain-rich, and handcrafted for your special moments.
-              </p>
+              <motion.h1 variants={riseIn} className="glowora-title hero-heading">
+                Haathon Par Khilti<br />
+                <span className="glowora-italic">Asli</span> Mehendi
+              </motion.h1>
 
-              <div className="flex flex-wrap items-center gap-4 mb-10">
-                <a href="#services" className="btn-pill-dark">
-                  Book Session <ArrowRight className="w-4 h-4" />
-                </a>
-                <a href="#gallery" className="btn-pill-outline">
-                  <Play className="w-4 h-4 text-accent fill-accent" /> Explore Designs
-                </a>
-              </div>
+              <motion.p variants={riseIn} className="hero-sub">
+                100% natural henna — na koi chemical, na koi shortcut. Gehra mahogany
+                rang jo aapki shaadi ke baad tak saath rehta hai.
+              </motion.p>
 
-              {/* Trust Bar */}
-              <div className="glowora-trust-bar">
-                <div className="trust-item">
-                  <div className="trust-icon"><Leaf className="w-4 h-4" /></div>
-                  <div>
-                    <div className="font-bold">Natural Ingredients</div>
-                    <div className="text-xs text-gray-500">100% Safe & Organic</div>
-                  </div>
-                </div>
+              <motion.div variants={riseIn} className="hero-cta-row">
+                <motion.a
+                  whileTap={{ scale: 0.96 }}
+                  href={wa('Namaste! Mujhe ek mehendi session book karna hai.')}
+                  target="_blank" rel="noopener noreferrer"
+                  className="btn-pill-dark"
+                >
+                  Abhi Book Karein <ArrowRight className="btn-icon" />
+                </motion.a>
+                <motion.a whileTap={{ scale: 0.96 }} href="#gallery" className="btn-pill-outline">
+                  <ZoomIn className="btn-icon" /> Designs Dekhein
+                </motion.a>
+              </motion.div>
 
-                <div className="trust-item">
-                  <div className="trust-icon"><Sparkles className="w-4 h-4" /></div>
-                  <div>
-                    <div className="font-bold">Master Artist</div>
-                    <div className="text-xs text-gray-500">5+ Years Experience</div>
-                  </div>
-                </div>
-
-                <div className="trust-item">
-                  <div className="trust-icon"><ShieldCheck className="w-4 h-4" /></div>
-                  <div>
-                    <div className="font-bold">Stain Guarantee</div>
-                    <div className="text-xs text-gray-500">Deep Mahogany Color</div>
-                  </div>
-                </div>
-              </div>
+              <motion.div variants={staggerParent} className="glowora-trust-bar">
+                {trustItems.map(({ icon: Icon, title, sub }) => (
+                  <motion.div key={title} variants={popIn} className="trust-item">
+                    <span className="trust-icon"><Icon /></span>
+                    <span className="trust-copy">
+                      <strong>{title}</strong>
+                      <small>{sub}</small>
+                    </span>
+                  </motion.div>
+                ))}
+              </motion.div>
             </motion.div>
 
-            {/* Right Hero Image Stack */}
-            <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.6, delay: 0.2 }} className="relative">
-              <div className="relative rounded-3xl overflow-hidden shadow-2xl border-4 border-white bg-white">
-                <img 
-                  src="/assets/mehendi_artist.png" 
-                  alt="Nilu Mehendi Art" 
-                  className="hero-glowora-img w-full h-[520px] object-cover" 
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.6, ease: EASE, delay: 0.15 }}
+              className="hero-media"
+            >
+              <div className="hero-frame">
+                <img
+                  src="/assets/mehendi_artist.png"
+                  alt="Nilu Mehendi Art ki artist bridal mehendi lagate hue"
+                  className="hero-glowora-img"
+                  width={640}
+                  height={520}
+                  fetchPriority="high"
+                  decoding="async"
                 />
               </div>
 
-              {/* Floating Circle Discount Badge */}
-              <div className="floating-circle-badge animate-bounce">
-                <div className="badge-val text-accent">20% OFF</div>
-                <div className="badge-lbl">For New<br />Brides</div>
-              </div>
+              <motion.div
+                className="floating-circle-badge"
+                animate={reduce ? {} : { y: [0, -8, 0] }}
+                transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut' }}
+              >
+                <span className="badge-val">20% OFF</span>
+                <span className="badge-lbl">Nayi Dulhan<br />ke liye</span>
+              </motion.div>
             </motion.div>
 
           </div>
         </div>
       </section>
 
-      {/* 3. SHOP BY CATEGORIES (GLOWORA 5-CARD GRID) */}
-      <section className="section bg-white py-16" id="categories">
+      {/* ===================== CATEGORIES ===================== */}
+      <section className="section" id="categories">
         <div className="container">
-          <h2 className="glowora-title text-3xl text-center mb-12">Shop By Categories</h2>
+          <Reveal className="section-head">
+            <h2 className="section-title">Kya Dhoondh Rahe Hain?</h2>
+            <p className="section-subtitle">Apni zaroorat ke hisaab se category chunein</p>
+          </Reveal>
 
-          <div className="glowora-cat-grid">
-            {[
-              { title: 'Bridal Mehendi', count: '12 Packages', img: '/assets/bridal_mehendi.png' },
-              { title: 'Arabic Fusion', count: '18 Designs', img: '/assets/hero_mehendi.png' },
-              { title: 'Organic Cones', count: '15 Products', img: '/assets/products_collection.png' },
-              { title: 'Henna Oils', count: '10 Products', img: '/assets/products_collection.png' },
-              { title: 'Bridal Kits', count: '8 Kits', img: '/assets/mehendi_artist.png' }
-            ].map((cat, i) => (
-              <motion.div key={i} whileHover={{ y: -6 }} className="glowora-cat-card">
-                <div className="glowora-cat-img-wrap">
-                  <img src={cat.img} alt={cat.title} className="glowora-cat-img" />
-                </div>
-                <h3 className="font-bold text-gray-900 text-base mb-1">{cat.title}</h3>
-                <span className="text-xs text-gray-500">{cat.count}</span>
-              </motion.div>
+          <motion.div
+            className="glowora-cat-grid"
+            variants={staggerParent}
+            initial="hidden"
+            whileInView="show"
+            viewport={VIEWPORT}
+          >
+            {categories.map((cat) => (
+              <motion.a
+                key={cat.title}
+                href="#products"
+                variants={popIn}
+                whileTap={{ scale: 0.96 }}
+                className="glowora-cat-card"
+              >
+                <span className="glowora-cat-img-wrap">
+                  <img src={cat.img} alt={cat.title} className="glowora-cat-img" loading="lazy" decoding="async" width={160} height={160} />
+                </span>
+                <h3 className="cat-title">{cat.title}</h3>
+                <span className="cat-count">{cat.count}</span>
+              </motion.a>
             ))}
-          </div>
+          </motion.div>
         </div>
       </section>
 
-      {/* 4. WIDE FEATURED BANNER ("MEHENDI THAT LOVES YOU BACK") */}
-      <section className="section bg-white py-8">
-        <div className="container">
-          <div className="glowora-banner">
-            <div className="glowora-banner-grid">
-              
-              <div>
-                <span className="glowora-pill-tag">Henna Every Day ✨</span>
-                <h2 className="glowora-title text-4xl md:text-5xl mb-4">
-                  Mehendi That <span className="glowora-italic">Loves</span> You Back
-                </h2>
-                <p className="text-gray-600 text-base mb-6 max-w-md">
-                  Flat 20% off on our best-selling organic cones & bridal packages. Limited time offer!
-                </p>
-                <a href="#services" className="btn-pill-dark">
-                  Book Session <ArrowRight className="w-4 h-4" />
-                </a>
-              </div>
+      {/* ===================== OFFER BANNER ===================== */}
+      {offer?.isActive && (
+        <section className="section section-tight" id="offers">
+          <div className="container">
+            <Reveal variants={popIn} className="glowora-banner">
+              <div className="glowora-banner-grid">
+                <div className="banner-copy">
+                  <span className="glowora-pill-tag"><Sparkles className="pill-icon" /> Limited Time</span>
+                  <h2 className="glowora-title banner-heading">
+                    Aisi Mehendi Jo <span className="glowora-italic">Yaad</span> Reh Jaaye
+                  </h2>
+                  <p className="banner-text">{offer.description}</p>
 
-              <div className="glowora-banner-stats">
-                <div>
-                  <div className="text-3xl font-extrabold text-gray-900 font-serif">10K+</div>
-                  <div className="text-xs text-gray-500 font-medium">Happy Brides & Students</div>
-                </div>
-
-                <div className="border-t border-rose-100 pt-4">
-                  <div className="flex items-center gap-1 text-amber-500 font-bold text-lg">
-                    4.9 <span>★★★★★</span>
+                  <div className="countdown" aria-label="Offer khatam hone mein bacha samay">
+                    {[
+                      { v: countdown.days, l: 'Din' },
+                      { v: countdown.hours, l: 'Ghante' },
+                      { v: countdown.mins, l: 'Minute' },
+                      { v: countdown.secs, l: 'Second' }
+                    ].map((c) => (
+                      <div key={c.l} className="countdown-item">
+                        <span className="countdown-value">{c.v}</span>
+                        <span className="countdown-label">{c.l}</span>
+                      </div>
+                    ))}
                   </div>
-                  <div className="text-xs text-gray-500 font-medium">Average Client Rating</div>
+
+                  <motion.a
+                    whileTap={{ scale: 0.96 }}
+                    href={wa(`Namaste! Mujhe ${offer.title} (${offer.discount}) wala offer chahiye.`)}
+                    target="_blank" rel="noopener noreferrer"
+                    className="btn-pill-dark"
+                  >
+                    {offer.discount || 'Discount'} Claim Karein <ArrowRight className="btn-icon" />
+                  </motion.a>
+                </div>
+
+                <div className="glowora-banner-stats">
+                  <div className="banner-stat">
+                    <span className="banner-stat-num"><CountUp value={10} suffix="K+" /></span>
+                    <span className="banner-stat-lbl">Khush Clients & Students</span>
+                  </div>
+                  <div className="banner-stat banner-stat-divided">
+                    <span className="banner-stat-num rating-row">
+                      4.9 <span className="stars-inline">★★★★★</span>
+                    </span>
+                    <span className="banner-stat-lbl">Average Rating</span>
+                  </div>
                 </div>
               </div>
-
-            </div>
+            </Reveal>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
-      {/* 5. OUR BESTSELLERS (PRODUCT GRID MATCHING GLOWORA) */}
-      <section className="section bg-white py-16" id="products">
+      {/* ===================== BESTSELLERS ===================== */}
+      <section className="section" id="bestsellers">
         <div className="container">
-          <div className="flex items-center justify-between mb-12">
-            <h2 className="glowora-title text-3xl">Our Bestsellers</h2>
-            <a href="#products-grid" className="btn-pill-outline text-xs px-6 py-2">View All</a>
-          </div>
+          <Reveal className="section-head section-head-row">
+            <div>
+              <h2 className="section-title">Sabse Zyada Bikne Wale</h2>
+              <p className="section-subtitle section-subtitle-left">Jo humare customers baar-baar mangwate hain</p>
+            </div>
+            <a href="#products" className="btn-pill-outline btn-sm hide-on-mobile">Sab Dekhein</a>
+          </Reveal>
 
-          <div className="glowora-products-grid">
+          <motion.div
+            className="glowora-products-grid"
+            variants={staggerParent}
+            initial="hidden"
+            whileInView="show"
+            viewport={VIEWPORT}
+          >
             {products.slice(0, 4).map((prd, i) => (
-              <motion.div key={prd.id || i} whileHover={{ y: -6 }} className="glowora-product-card">
-                <button className="wishlist-btn" title="Save to wishlist">
-                  <Heart className="w-4 h-4" />
+              <motion.article key={prd.id || i} variants={popIn} className="glowora-product-card">
+                <button className="wishlist-btn" aria-label={`${prd.name} ko wishlist mein daalein`}>
+                  <Heart />
                 </button>
 
-                <div className="h-56 overflow-hidden bg-rose-50/50 p-4 flex items-center justify-center">
-                  <img src={prd.image || '/assets/products_collection.png'} alt={prd.name} className="h-full object-contain hover:scale-105 transition-transform duration-300" />
+                <div className="product-thumb">
+                  <img src={prd.image || '/assets/products_collection.png'} alt={prd.name} loading="lazy" decoding="async" width={300} height={300} />
                 </div>
 
-                <div className="p-5 flex flex-col flex-grow">
-                  <h3 className="font-bold text-gray-900 text-base mb-1">{prd.name}</h3>
-                  
-                  <div className="flex items-center gap-1 text-xs text-amber-500 mb-3">
-                    <span>★★★★★</span>
-                    <span className="text-gray-400 font-normal">(128)</span>
+                <div className="product-body">
+                  <h3 className="product-name">{prd.name}</h3>
+                  <div className="product-rating">
+                    <span className="stars-inline">★★★★★</span>
+                    <span className="rating-count">(128)</span>
                   </div>
 
-                  <div className="mt-auto flex items-center justify-between">
+                  <div className="product-foot">
                     <div className="product-card-price-row">
                       <span className="product-card-current-price">₹{prd.price}</span>
                       <span className="product-card-original-price">₹{Math.round(prd.price * 1.25)}</span>
                     </div>
-
-                    <a 
-                      href={`https://wa.me/${waNumberClean}?text=${encodeURIComponent(`Hi! I'd like to order ${prd.name} (₹${prd.price}).`)}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
+                    <motion.a
+                      whileTap={{ scale: 0.9 }}
+                      href={wa(`Namaste! Mujhe ${prd.name} (₹${prd.price}) order karna hai.`)}
+                      target="_blank" rel="noopener noreferrer"
                       className="card-cart-btn"
-                      title="Order on WhatsApp"
+                      aria-label={`${prd.name} WhatsApp par order karein`}
                     >
-                      <ShoppingBag className="w-4 h-4" />
-                    </a>
+                      <ShoppingBag />
+                    </motion.a>
                   </div>
                 </div>
-              </motion.div>
+              </motion.article>
             ))}
-          </div>
+          </motion.div>
+
+          <a href="#products" className="btn-pill-outline btn-block-mobile show-on-mobile">Saare Products Dekhein</a>
         </div>
       </section>
 
-      {/* 3. ABOUT / STORYTELLING SECTION */}
+      {/* ===================== ABOUT ===================== */}
       <section className="section section-alt" id="about">
         <div className="container">
-          <div className="text-center mb-12">
-            <div className="story-header-badge">
-              <Sparkles className="w-4 h-4" /> Royal Heritage & Living Artistry
-            </div>
-            <h2 className="section-title royal-heading gradient-text">Our Journey & Organic Craft</h2>
+          <Reveal className="section-head">
+            <span className="story-header-badge"><Sparkles className="pill-icon" /> Humari Kahani</span>
+            <h2 className="section-title">Har Design Ke Peechhe Ek Kahani</h2>
             <p className="section-subtitle">
-              Discover how {settings.businessName} transforms pure Rajasthan henna into stain-rich living art.
+              Rajasthan ki asli henna se {settings.businessName} tak — poori journey
             </p>
-          </div>
+          </Reveal>
 
           <div className="about-grid">
-            <motion.div 
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true }}
-              variants={fadeInLeft}
-              className="about-img-wrapper img-reveal"
-            >
-              <img src="/assets/mehendi_artist.png" alt="Mehendi Artist" className="about-img" />
-            </motion.div>
+            <Reveal variants={slideLeft} className="about-img-wrapper">
+              <img src="/assets/mehendi_artist.png" alt="Mehendi artist kaam karte hue" className="about-img" loading="lazy" decoding="async" width={600} height={600} />
+            </Reveal>
 
-            <motion.div 
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true }}
-              variants={fadeInRight}
-              className="about-text"
-            >
-              <h2 className="section-title section-title-left royal-heading gradient-text">Our Story & Passion</h2>
+            <Reveal variants={slideRight} className="about-text">
+              <h3 className="about-heading">Passion se shuru, bharose par tikaa</h3>
               <p>
-                Welcome to <strong>{settings.businessName}</strong>. With over 5+ years of dedicated artistry, we specialize in creating intricate, stain-rich henna masterpieces tailored for every bride's unforgettable moments.
+                <strong>{settings.businessName}</strong> mein 5+ saal se hum sirf ek cheez
+                karte hain — aisi mehendi jo dulhan ke chehre par muskaan le aaye. Har cone
+                hum khud banate hain, har design haath se banta hai.
               </p>
               <p>
-                From modern Arabic fusion patterns to traditional full-arm Rajasthani bridal motifs, our natural henna paste guarantees a deep, long-lasting mahogany stain.
+                Modern Arabic fusion ho ya traditional Rajasthani full-arm bridal — humara
+                natural henna paste gehra, lamba chalne wala mahogany rang deta hai. Koi
+                PPD nahi, koi chemical nahi.
               </p>
 
-              <div className="stats-container grid grid-cols-2 gap-4 mt-8">
-                {[
-                  { count: '500+', label: 'Happy Brides' },
-                  { count: '5+', label: 'Years Experience' },
-                  { count: '1000+', label: 'Unique Patterns' },
-                  { count: '50+', label: 'Workshops Taught' }
-                ].map((st, i) => (
-                  <div key={i} className="stat-item">
-                    <div className="stat-number">{st.count}</div>
-                    <div className="stat-label">{st.label}</div>
-                  </div>
+              <motion.div
+                className="stats-container"
+                variants={staggerParent}
+                initial="hidden"
+                whileInView="show"
+                viewport={VIEWPORT}
+              >
+                {stats.map(({ value, suffix, label, icon: Icon }) => (
+                  <motion.div key={label} variants={popIn} className="stat-item">
+                    <Icon className="stat-icon" />
+                    <div className="stat-number"><CountUp value={value} suffix={suffix} /></div>
+                    <div className="stat-label">{label}</div>
+                  </motion.div>
                 ))}
-              </div>
+              </motion.div>
+            </Reveal>
+          </div>
+
+          {/* ---- 48 GHANTE KA RANG — animated timeline ---- */}
+          <div className="stain-block">
+            <Reveal className="section-head">
+              <h3 className="section-title section-title-sm">48 Ghante Mein Rang Ka Safar</h3>
+              <p className="section-subtitle">
+                Natural henna ka rang dheere-dheere gehra hota hai — yeh raha poora process
+              </p>
+            </Reveal>
+
+            <motion.div
+              className="stain-timeline"
+              variants={staggerParent}
+              initial="hidden"
+              whileInView="show"
+              viewport={VIEWPORT}
+            >
+              {stainStages.map((stage, i) => (
+                <motion.div key={stage.hour} variants={riseIn} className="stain-stage-card">
+                  <div className="stain-stage-top">
+                    <motion.span
+                      className={`stain-stage-swatch stain-swatch-${stage.suffix}`}
+                      initial={reduce ? false : { scale: 0.4, opacity: 0 }}
+                      whileInView={{ scale: 1, opacity: 1 }}
+                      viewport={{ once: true }}
+                      transition={{ duration: 0.5, ease: EASE, delay: i * 0.1 }}
+                    >
+                      {stage.hour}
+                    </motion.span>
+                    {i < stainStages.length - 1 && (
+                      <motion.span
+                        className="stain-connector"
+                        initial={reduce ? false : { scaleX: 0 }}
+                        whileInView={{ scaleX: 1 }}
+                        viewport={{ once: true }}
+                        transition={{ duration: 0.5, ease: EASE, delay: 0.2 + i * 0.1 }}
+                      />
+                    )}
+                  </div>
+                  <h4 className="stain-title">{stage.title}</h4>
+                  <span className="stain-color">{stage.color}</span>
+                  <p className="stain-desc">{stage.desc}</p>
+                </motion.div>
+              ))}
             </motion.div>
           </div>
-
-          {/* SIMPLE CLASSIC STAIN GUIDE */}
-          <div className="mt-16">
-            <h3 className="section-title text-center classic-heading">Stain Color Progression</h3>
-            <p className="section-subtitle">How pure organic Henna matures naturally on your skin over 48 hours</p>
-
-            <div className="grid grid-cols-4 gap-4 mt-8">
-              {stainStages.map((stage) => (
-                <div key={stage.hour} className="stain-stage-card">
-                  <div className={`stain-stage-swatch stain-swatch-${stage.classSuffix}`}>
-                    {stage.hour}
-                  </div>
-                  <h4 className="font-bold text-sm mb-1">{stage.title}</h4>
-                  <div className="text-xs font-semibold text-primary mb-2">{stage.colorName}</div>
-                  <p className="text-xs text-gray-600">{stage.desc}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-
         </div>
       </section>
 
-      {/* 9. OFFERS SECTION */}
-      {offer && offer.isActive && (
-        <section className="offers-section section container" id="offers">
-          <motion.div 
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true }}
-            variants={scaleUp}
-            className="offer-banner"
-          >
-            <h2 className="offer-title">
-              <Sparkles className="offer-sparkle-icon" />
-              {offer.title ? offer.title.replace('🎉', '').trim() : ''}
-            </h2>
-            <p className="offer-desc">{offer.description}</p>
-            <div className="countdown">
-              <div className="countdown-item"><span className="countdown-value">{countdown.days}</span><span className="countdown-label">Days</span></div>
-              <div className="countdown-item"><span className="countdown-value">{countdown.hours}</span><span className="countdown-label">Hours</span></div>
-              <div className="countdown-item"><span className="countdown-value">{countdown.mins}</span><span className="countdown-label">Mins</span></div>
-              <div className="countdown-item"><span className="countdown-value">{countdown.secs}</span><span className="countdown-label">Secs</span></div>
-            </div>
-            <motion.a
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              href={`https://wa.me/${waNumberClean}?text=${encodeURIComponent(`Hi! I'd like to claim the ${offer.title} (${offer.discount}) offer.`)}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn btn-white btn-bold"
-            >
-              Claim {offer.discount || 'Special Discount'} Now
-            </motion.a>
-          </motion.div>
-        </section>
-      )}
-
-      {/* 4. SERVICES SECTION */}
+      {/* ===================== SERVICES ===================== */}
       <section className="section" id="services">
         <div className="container">
-          <motion.h2 initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeIn} className="section-title gradient-text">
-            Our Services
-          </motion.h2>
-          <motion.p initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeIn} className="section-subtitle">
-            Choose your perfect mehendi experience crafted with organic henna paste
-          </motion.p>
+          <Reveal className="section-head">
+            <h2 className="section-title">Humari Services</h2>
+            <p className="section-subtitle">
+              Shaadi ho ya chhoti si mehfil — har mauke ke liye kuch khaas
+            </p>
+          </Reveal>
 
-          <div className="grid grid-cols-2 gap-8">
+          <motion.div
+            className="cards-grid cards-grid-2"
+            variants={staggerParent}
+            initial="hidden"
+            whileInView="show"
+            viewport={VIEWPORT}
+          >
             {services.map((srv, idx) => (
-              <motion.div
-                key={srv.id || `srv-${idx}`}
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true }}
-                variants={fadeIn}
-                whileHover={{ y: -6 }}
-                className="card tilt-card card-shine"
-              >
+              <motion.article key={srv.id || `srv-${idx}`} variants={popIn} className="card">
                 <div className="card-img-wrapper">
-                  <img src={srv.image || '/assets/bridal_mehendi.png'} alt={srv.name} className="card-img" />
-                  <div className="card-overlay"></div>
+                  <img src={srv.image || '/assets/bridal_mehendi.png'} alt={srv.name} className="card-img" loading="lazy" decoding="async" width={520} height={340} />
+                  <span className="card-overlay" />
                 </div>
                 <div className="card-body">
                   <h3 className="card-title">{srv.name}</h3>
                   <p className="card-text">{srv.description}</p>
                   <div className="service-price">{srv.price}</div>
-                  <a
-                    href={`https://wa.me/${waNumberClean}?text=${encodeURIComponent(`Hi! I'd like to book ${srv.name}. Price: ${srv.price}`)}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                  <motion.a
+                    whileTap={{ scale: 0.97 }}
+                    href={wa(`Namaste! Mujhe ${srv.name} book karna hai. Price: ${srv.price}`)}
+                    target="_blank" rel="noopener noreferrer"
                     className="btn btn-outline btn-block"
                   >
-                    <MessageCircle className="w-4 h-4" /> Book on WhatsApp
-                  </a>
+                    <MessageCircle className="btn-icon" /> WhatsApp par Book Karein
+                  </motion.a>
                 </div>
-              </motion.div>
+              </motion.article>
             ))}
-          </div>
+          </motion.div>
         </div>
       </section>
 
-      {/* 5. CLASSES SECTION */}
+      {/* ===================== CLASSES ===================== */}
       <section className="section section-alt" id="classes">
         <div className="container">
-          <motion.h2 initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeIn} className="section-title">
-            Learn Mehendi Art
-          </motion.h2>
-          <motion.p initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeIn} className="section-subtitle">
-            Join our hands-on workshops and master henna cones, shading & intricate designs
-          </motion.p>
+          <Reveal className="section-head">
+            <h2 className="section-title">Mehendi Lagana Seekhein</h2>
+            <p className="section-subtitle">
+              Zero se shuru karein — cone pakadne se lekar bridal shading tak
+            </p>
+          </Reveal>
 
           <div className="classes-grid">
-            <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeInLeft} className="classes-list">
+            <motion.div
+              className="classes-list"
+              variants={staggerParent}
+              initial="hidden"
+              whileInView="show"
+              viewport={VIEWPORT}
+            >
               {classesList.map((cls, idx) => {
                 const d = new Date(cls.date || '2026-08-15');
-                const day = isNaN(d.getDate()) ? '15' : d.getDate();
-                const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-                const month = isNaN(d.getMonth()) ? 'AUG' : monthNames[d.getMonth()];
-                const pct = Math.min(100, Math.round(((cls.enrolled || 0) / (cls.capacity || 20)) * 100));
+                const valid = !isNaN(d.getTime());
+                const day = valid ? d.getDate() : '15';
+                const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+                const month = valid ? months[d.getMonth()] : 'Aug';
+                const enrolled = cls.enrolled || 0;
+                const capacity = cls.capacity || 20;
+                const pct = Math.min(100, Math.round((enrolled / capacity) * 100));
+                const left = Math.max(0, capacity - enrolled);
 
                 return (
-                  <div key={cls.id || `cls-${idx}`} className="class-card">
+                  <motion.div key={cls.id || `cls-${idx}`} variants={riseIn} className="class-card">
                     <div className="class-date-col">
                       <span className="class-day">{day}</span>
                       <span className="class-month">{month}</span>
                     </div>
+
                     <div className="class-info">
                       <h3 className="class-title">{cls.title}</h3>
                       <div className="class-meta">
-                        <span><Clock className="class-meta-icon" /> {cls.time} ({cls.duration})</span>
+                        <span><Clock className="class-meta-icon" /> {cls.time} · {cls.duration}</span>
                       </div>
-                      <p>{cls.description}</p>
+                      <p className="class-desc">{cls.description}</p>
+
                       <div className="class-price-row">
                         <span className="service-price">{cls.price}</span>
-                        <span className="badge badge-primary">{cls.enrolled || 0}/{cls.capacity || 20} Enrolled</span>
+                        <span className={`badge ${left <= 5 ? 'badge-urgent' : 'badge-primary'}`}>
+                          {left <= 5 ? `Sirf ${left} seat baaki!` : `${left} seat khaali`}
+                        </span>
                       </div>
-                      <div className="progress-bar-container">
-                        <div className="progress-bar" style={{ width: `${pct}%` }}></div>
+
+                      {/* Bar tabhi bharta hai jab card screen par aata hai —
+                          seat kitni bhar chuki hai, woh turant samajh aata hai */}
+                      <div className="progress-bar-container" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
+                        <motion.div
+                          className="progress-bar"
+                          initial={reduce ? false : { width: 0 }}
+                          whileInView={{ width: `${pct}%` }}
+                          viewport={{ once: true }}
+                          transition={{ duration: 0.9, ease: EASE, delay: 0.15 }}
+                        />
                       </div>
+                      <span className="progress-caption">{enrolled}/{capacity} log join kar chuke hain</span>
                     </div>
-                  </div>
+                  </motion.div>
                 );
               })}
             </motion.div>
 
-            <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeInRight} className="registration-form-container">
+            <Reveal variants={slideRight} className="registration-form-container">
               <form className="registration-form" onSubmit={handleClassRegister}>
-                <h3 className="form-heading">Register For Workshop</h3>
-                <div className="form-group mb-4">
-                  <label className="form-label">Full Name *</label>
-                  <input
-                    type="text"
-                    required
-                    className="form-control"
-                    placeholder="Your Full Name"
+                <h3 className="form-heading">Workshop ke liye Register Karein</h3>
+                <p className="form-note">Form bharte hi WhatsApp par confirmation chala jayega</p>
+
+                <div className="form-group">
+                  <label className="form-label" htmlFor="reg-name">Poora Naam *</label>
+                  <input id="reg-name" type="text" required className="form-control"
+                    placeholder="Aapka naam"
                     value={regForm.name}
-                    onChange={(e) => setRegForm({ ...regForm, name: e.target.value })}
-                  />
+                    onChange={(e) => setRegForm({ ...regForm, name: e.target.value })} />
                 </div>
-                <div className="form-group mb-4">
-                  <label className="form-label">Phone Number *</label>
-                  <input
-                    type="tel"
-                    required
-                    className="form-control"
-                    placeholder="Your Phone Number"
+
+                <div className="form-group">
+                  <label className="form-label" htmlFor="reg-phone">Phone Number *</label>
+                  <input id="reg-phone" type="tel" required inputMode="tel" className="form-control"
+                    placeholder="10 digit mobile number"
                     value={regForm.phone}
-                    onChange={(e) => setRegForm({ ...regForm, phone: e.target.value })}
-                  />
+                    onChange={(e) => setRegForm({ ...regForm, phone: e.target.value })} />
                 </div>
-                <div className="form-group mb-4">
-                  <label className="form-label">Email Address</label>
-                  <input
-                    type="email"
-                    className="form-control"
-                    placeholder="you@example.com"
+
+                <div className="form-group">
+                  <label className="form-label" htmlFor="reg-email">Email <span className="label-optional">(optional)</span></label>
+                  <input id="reg-email" type="email" inputMode="email" className="form-control"
+                    placeholder="aap@example.com"
                     value={regForm.email}
-                    onChange={(e) => setRegForm({ ...regForm, email: e.target.value })}
-                  />
+                    onChange={(e) => setRegForm({ ...regForm, email: e.target.value })} />
                 </div>
-                <div className="form-group mb-4">
-                  <label className="form-label">Select Workshop *</label>
-                  <select
-                    required
-                    className="form-control"
+
+                <div className="form-group">
+                  <label className="form-label" htmlFor="reg-class">Workshop Chunein *</label>
+                  <select id="reg-class" required className="form-control"
                     value={regForm.classPref}
-                    onChange={(e) => setRegForm({ ...regForm, classPref: e.target.value })}
-                  >
-                    <option value="">-- Choose Workshop --</option>
+                    onChange={(e) => setRegForm({ ...regForm, classPref: e.target.value })}>
+                    <option value="">-- Workshop select karein --</option>
                     {classesList.map((c, i) => (
-                      <option key={c.id || i} value={c.title}>{c.title} - {c.price}</option>
+                      <option key={c.id || i} value={c.title}>{c.title} — {c.price}</option>
                     ))}
                   </select>
                 </div>
-                <div className="form-group mb-4">
-                  <label className="form-label">Message (Optional)</label>
-                  <textarea
-                    className="form-control"
-                    placeholder="Any questions or special requests?"
+
+                <div className="form-group">
+                  <label className="form-label" htmlFor="reg-msg">Message <span className="label-optional">(optional)</span></label>
+                  <textarea id="reg-msg" className="form-control" rows={3}
+                    placeholder="Koi sawaal ya special request?"
                     value={regForm.message}
-                    onChange={(e) => setRegForm({ ...regForm, message: e.target.value })}
-                  ></textarea>
+                    onChange={(e) => setRegForm({ ...regForm, message: e.target.value })} />
                 </div>
-                <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} type="submit" className="btn btn-primary btn-block">
-                  <GraduationCap className="w-5 h-5" /> Submit & Confirm via WhatsApp
+
+                <motion.button whileTap={{ scale: 0.98 }} type="submit" className="btn btn-primary btn-block">
+                  <GraduationCap className="btn-icon" /> Seat Book Karein
                 </motion.button>
               </form>
-            </motion.div>
+            </Reveal>
           </div>
         </div>
       </section>
 
-      {/* 6. PRODUCTS SECTION */}
+      {/* ===================== PRODUCTS ===================== */}
       <section className="section" id="products">
         <div className="container">
-          <motion.h2 initial="hidden" whileInView="visible" viewport={{ once: true }} variants={scaleUp} className="section-title">
-            Shop Our Products
-          </motion.h2>
-          <motion.p initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeIn} className="section-subtitle">
-            Triple-filtered organic henna powder, eucalyptus oil, pre-rolled cones & bridal kits
-          </motion.p>
+          <Reveal className="section-head">
+            <h2 className="section-title">Humara Shop</h2>
+            <p className="section-subtitle">
+              Triple-filtered henna powder, eucalyptus oil, ready cones aur bridal kits
+            </p>
+          </Reveal>
 
-          <div className="filter-tabs">
-            {['all', 'powder', 'oil', 'accessories', 'kits'].map((tab) => (
+          <div className="filter-tabs" role="tablist" aria-label="Product category filter">
+            {productTabs.map((tab) => (
               <button
-                key={tab}
-                className={`filter-btn ${productFilter === tab ? 'active' : ''}`}
-                onClick={() => setProductFilter(tab)}
+                key={tab.id}
+                role="tab"
+                aria-selected={productFilter === tab.id}
+                className={`filter-btn ${productFilter === tab.id ? 'active' : ''}`}
+                onClick={() => setProductFilter(tab.id)}
               >
-                {tab.charAt(0).toUpperCase() + tab.slice(1)}
+                {tab.label}
+                {productFilter === tab.id && !reduce && (
+                  <motion.span layoutId="product-tab" className="filter-bg" transition={{ duration: 0.28, ease: EASE }} />
+                )}
               </button>
             ))}
           </div>
 
-          <div className="grid grid-cols-3 gap-8" id="products-grid">
-            {filteredProducts.map((prd, idx) => (
-              <motion.div
-                key={prd.id || `prd-${idx}`}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.3 }}
-                whileHover={{ y: -6 }}
-                className="card product-card tilt-card card-shine"
-              >
-                <div className="card-img-wrapper">
-                  <img src={prd.image || '/assets/products_collection.png'} alt={prd.name} className="card-img" />
-                </div>
-                <div className="card-body">
-                  <h3 className="card-title">{prd.name}</h3>
-                  <p className="card-text">{prd.description}</p>
-                  <div className="product-price">₹{prd.price}</div>
-                  <a
-                    href={`https://wa.me/${waNumberClean}?text=${encodeURIComponent(`Hi! I'd like to order ${prd.name} (₹${prd.price}).`)}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="btn btn-primary btn-block"
-                  >
-                    <ShoppingBag className="w-4 h-4" /> Order on WhatsApp
-                  </a>
-                </div>
-              </motion.div>
-            ))}
-          </div>
+          <motion.div className="cards-grid cards-grid-3" layout>
+            <AnimatePresence mode="popLayout">
+              {filteredProducts.map((prd, idx) => (
+                <motion.article
+                  key={prd.id || `prd-${idx}`}
+                  layout
+                  initial={{ opacity: 0, scale: 0.94 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.94, transition: { duration: 0.18 } }}
+                  transition={{ duration: 0.32, ease: EASE }}
+                  className="card product-card"
+                >
+                  <div className="card-img-wrapper">
+                    <img src={prd.image || '/assets/products_collection.png'} alt={prd.name} className="card-img" loading="lazy" decoding="async" width={400} height={400} />
+                  </div>
+                  <div className="card-body">
+                    <h3 className="card-title">{prd.name}</h3>
+                    <p className="card-text">{prd.description}</p>
+                    <div className="product-price">₹{prd.price}</div>
+                    <motion.a
+                      whileTap={{ scale: 0.97 }}
+                      href={wa(`Namaste! Mujhe ${prd.name} (₹${prd.price}) order karna hai.`)}
+                      target="_blank" rel="noopener noreferrer"
+                      className="btn btn-primary btn-block"
+                    >
+                      <ShoppingBag className="btn-icon" /> WhatsApp par Order Karein
+                    </motion.a>
+                  </div>
+                </motion.article>
+              ))}
+            </AnimatePresence>
+          </motion.div>
+
+          {filteredProducts.length === 0 && (
+            <p className="empty-state">Is category mein abhi kuch nahi hai. Doosri category try karein.</p>
+          )}
         </div>
       </section>
 
-      {/* 7. GALLERY SECTION */}
+      {/* ===================== GALLERY ===================== */}
       <section className="section section-alt" id="gallery">
         <div className="container">
-          <motion.h2 initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeIn} className="section-title">
-            Our Art Gallery
-          </motion.h2>
-          <motion.p initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeIn} className="section-subtitle">
-            Browse through our collection of bridal, party & festive henna designs
-          </motion.p>
+          <Reveal className="section-head">
+            <h2 className="section-title">Humara Kaam Dekhein</h2>
+            <p className="section-subtitle">
+              Bridal, party aur festival — kuch chuni hui designs
+            </p>
+          </Reveal>
 
-          <div className="filter-tabs">
-            {['all', 'bridal', 'party', 'festival', 'custom'].map((tab) => (
+          <div className="filter-tabs" role="tablist" aria-label="Gallery filter">
+            {galleryTabs.map((tab) => (
               <button
-                key={tab}
-                className={`filter-btn ${galleryFilter === tab ? 'active' : ''}`}
-                onClick={() => setGalleryFilter(tab)}
+                key={tab.id}
+                role="tab"
+                aria-selected={galleryFilter === tab.id}
+                className={`filter-btn ${galleryFilter === tab.id ? 'active' : ''}`}
+                onClick={() => setGalleryFilter(tab.id)}
               >
-                {tab.charAt(0).toUpperCase() + tab.slice(1)}
+                {tab.label}
+                {galleryFilter === tab.id && !reduce && (
+                  <motion.span layoutId="gallery-tab" className="filter-bg" transition={{ duration: 0.28, ease: EASE }} />
+                )}
               </button>
             ))}
           </div>
 
-          <div className="gallery-grid">
-            {filteredGallery.map((item, idx) => (
-              <motion.div
-                key={item.id || `gal-${idx}`}
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.3 }}
-                whileHover={{ scale: 1.03 }}
-                className="gallery-item"
-                onClick={() => openLightbox(idx, filteredGallery)}
-              >
-                <img src={item.image} alt={`${item.category} mehendi`} />
-                <div className="gallery-overlay">
-                  <div className="gallery-icon">
-                    <ZoomIn className="gallery-zoom-icon" />
-                  </div>
-                  <span className="gallery-tag">{item.category}</span>
-                </div>
-              </motion.div>
-            ))}
-          </div>
+          <motion.div className="gallery-grid" layout>
+            <AnimatePresence mode="popLayout">
+              {filteredGallery.map((item, idx) => (
+                <motion.button
+                  key={item.id || `gal-${idx}`}
+                  layout
+                  initial={{ opacity: 0, scale: 0.94 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.94, transition: { duration: 0.18 } }}
+                  transition={{ duration: 0.32, ease: EASE }}
+                  whileTap={{ scale: 0.97 }}
+                  className="gallery-item"
+                  onClick={() => openLightbox(idx, filteredGallery)}
+                  aria-label={`${item.category} design bada karke dekhein`}
+                >
+                  <img src={item.image} alt={`${item.category} mehendi design`} loading="lazy" decoding="async" width={400} height={500} />
+                  <span className="gallery-overlay">
+                    <span className="gallery-icon"><ZoomIn className="gallery-zoom-icon" /></span>
+                    <span className="gallery-tag">{item.category}</span>
+                  </span>
+                </motion.button>
+              ))}
+            </AnimatePresence>
+          </motion.div>
         </div>
       </section>
 
-      {/* LIGHTBOX MODAL */}
+      {/* ===================== LIGHTBOX (swipe se chalega) ===================== */}
       <AnimatePresence>
         {lightboxOpen && lightboxItems[lightboxIndex] && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="lightbox active"
-            onClick={closeLightbox}
+            transition={{ duration: 0.2 }}
+            className="lightbox"
+            onClick={() => setLightboxOpen(false)}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Design ka bada view"
           >
+            <button className="lightbox-close" onClick={() => setLightboxOpen(false)} aria-label="Band karein">
+              <X />
+            </button>
+
             <motion.div
-              initial={{ scale: 0.8, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.8, opacity: 0 }}
+              key={lightboxIndex}
               className="lightbox-content"
+              initial={{ scale: 0.92, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.92, opacity: 0 }}
+              transition={{ duration: 0.26, ease: EASE }}
               onClick={(e) => e.stopPropagation()}
+              drag={reduce ? false : 'x'}
+              dragConstraints={{ left: 0, right: 0 }}
+              dragElastic={0.18}
+              onDragEnd={(_, info) => {
+                if (info.offset.x < -70) stepLightbox(1);
+                else if (info.offset.x > 70) stepLightbox(-1);
+              }}
             >
-              <img src={lightboxItems[lightboxIndex].image} alt="Full view" className="lightbox-img" />
-              <button className="lightbox-close" onClick={closeLightbox}>&times;</button>
-              <button className="lightbox-prev" onClick={() => setLightboxIndex((prev) => (prev - 1 + lightboxItems.length) % lightboxItems.length)}>
-                <ChevronLeft className="w-8 h-8" />
-              </button>
-              <button className="lightbox-next" onClick={() => setLightboxIndex((prev) => (prev + 1) % lightboxItems.length)}>
-                <ChevronRight className="w-8 h-8" />
-              </button>
+              <img src={lightboxItems[lightboxIndex].image} alt="Mehendi design bada view" className="lightbox-img" draggable={false} />
             </motion.div>
+
+            <button className="lightbox-prev" onClick={(e) => { e.stopPropagation(); stepLightbox(-1); }} aria-label="Pichhla design">
+              <ChevronLeft />
+            </button>
+            <button className="lightbox-next" onClick={(e) => { e.stopPropagation(); stepLightbox(1); }} aria-label="Agla design">
+              <ChevronRight />
+            </button>
+
+            <div className="lightbox-counter">
+              {lightboxIndex + 1} / {lightboxItems.length}
+              <span className="lightbox-hint">Swipe karein →</span>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>
 
-      {/* 8. TESTIMONIALS SECTION */}
+      {/* ===================== TESTIMONIALS ===================== */}
       <section className="testimonials-section section" id="testimonials">
         <div className="container">
-          <motion.h2 initial="hidden" whileInView="visible" viewport={{ once: true }} variants={scaleUp} className="section-title">
-            Client Love & Reviews
-          </motion.h2>
-          <motion.p initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeIn} className="section-subtitle">
-            What our happy brides and workshop students have to say
-          </motion.p>
+          <Reveal className="section-head">
+            <h2 className="section-title">Clients Kya Kehte Hain</h2>
+            <p className="section-subtitle">
+              Humari dulhanon aur students ke apne shabdon mein
+            </p>
+          </Reveal>
 
-          <div className="testimonial-carousel">
+          <motion.div
+            className="testimonial-carousel"
+            variants={staggerParent}
+            initial="hidden"
+            whileInView="show"
+            viewport={VIEWPORT}
+          >
             {testimonials.map((tst, idx) => (
-              <motion.div key={tst.id || `tst-${idx}`} whileHover={{ y: -5 }} className="testimonial-card">
+              <motion.figure key={tst.id || `tst-${idx}`} variants={popIn} className="testimonial-card">
                 <Quote className="quote-icon" />
-                <div className="stars">
+                <div className="stars" aria-label={`${tst.rating || 5} out of 5 stars`}>
                   {Array.from({ length: 5 }).map((_, i) => (
                     <Star key={i} className={`star-icon ${i < (tst.rating || 5) ? 'star-filled' : 'star-empty'}`} />
                   ))}
                 </div>
-                <p className="testimonial-text">"{tst.text}"</p>
-                <div className="testimonial-author">
-                  <div className="author-avatar">{tst.name ? tst.name.charAt(0) : 'C'}</div>
-                  <div className="author-info">
-                    <h4>{tst.name}</h4>
-                    <p className="author-meta">Verified Client • {tst.date || '2026'}</p>
-                  </div>
-                </div>
-              </motion.div>
+                <blockquote className="testimonial-text">{tst.text}</blockquote>
+                <figcaption className="testimonial-author">
+                  <span className="author-avatar">{tst.name ? tst.name.charAt(0) : 'C'}</span>
+                  <span className="author-info">
+                    <strong>{tst.name}</strong>
+                    <small className="author-meta">Verified Client · {tst.date || '2026'}</small>
+                  </span>
+                </figcaption>
+              </motion.figure>
             ))}
-          </div>
+          </motion.div>
+          <p className="carousel-hint show-on-mobile">← Swipe karke aur reviews dekhein →</p>
         </div>
       </section>
 
-      {/* 10. CONTACT / FOOTER SECTION */}
-      <section className="contact-section" id="contact">
+      {/* ===================== CONTACT ===================== */}
+      <section className="contact-section section" id="contact">
         <div className="container">
-          <motion.h2 initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeIn} className="section-title section-title-white">
-            Get In Touch
-          </motion.h2>
-          <motion.p initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeIn} className="section-subtitle section-subtitle-light">
-            Have questions or want a custom bridal package quote? Message us directly!
-          </motion.p>
+          <Reveal className="section-head">
+            <h2 className="section-title section-title-white">Baat Karein</h2>
+            <p className="section-subtitle section-subtitle-light">
+              Custom bridal package ka quote chahiye? Seedha message kar dijiye
+            </p>
+          </Reveal>
 
           <div className="contact-grid">
-            <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeInLeft} className="contact-info">
-              <div className="contact-item">
-                <div className="contact-icon"><Phone className="w-6 h-6" /></div>
-                <div className="contact-details">
-                  <h4>Phone & WhatsApp</h4>
-                  <p>{settings.whatsapp || '+91XXXXXXXXXX'}</p>
-                </div>
-              </div>
+            <Reveal variants={slideLeft} className="contact-info">
+              <a href={`tel:${settings.phone || settings.whatsapp || ''}`} className="contact-item">
+                <span className="contact-icon"><Phone /></span>
+                <span className="contact-details">
+                  <strong>Phone & WhatsApp</strong>
+                  <span>{settings.whatsapp || '+91 XXXXX XXXXX'}</span>
+                </span>
+              </a>
+
+              <a href={`mailto:${settings.email || ''}`} className="contact-item">
+                <span className="contact-icon"><Mail /></span>
+                <span className="contact-details">
+                  <strong>Email</strong>
+                  <span>{settings.email || 'hello@mehendistudio.com'}</span>
+                </span>
+              </a>
 
               <div className="contact-item">
-                <div className="contact-icon"><Mail className="w-6 h-6" /></div>
-                <div className="contact-details">
-                  <h4>Email Address</h4>
-                  <p>{settings.email || 'hello@mehendistudio.com'}</p>
-                </div>
-              </div>
-
-              <div className="contact-item">
-                <div className="contact-icon"><MapPin className="w-6 h-6" /></div>
-                <div className="contact-details">
-                  <h4>Studio Address</h4>
-                  <p>{settings.address || '123 Art Street, Creative City'}</p>
-                </div>
+                <span className="contact-icon"><MapPin /></span>
+                <span className="contact-details">
+                  <strong>Studio ka Pata</strong>
+                  <span>{settings.address || 'Studio & Training Academy'}</span>
+                </span>
               </div>
 
               <div className="social-links">
-                <motion.a whileHover={{ scale: 1.2, y: -4 }} href={settings.instagram || '#'} target="_blank" rel="noreferrer" className="social-link"><Instagram className="w-5 h-5" /></motion.a>
-                <motion.a whileHover={{ scale: 1.2, y: -4 }} href={settings.facebook || '#'} target="_blank" rel="noreferrer" className="social-link"><Facebook className="w-5 h-5" /></motion.a>
+                <motion.a whileTap={{ scale: 0.9 }} href={settings.instagram || '#'} target="_blank" rel="noreferrer" className="social-link" aria-label="Instagram"><Instagram /></motion.a>
+                <motion.a whileTap={{ scale: 0.9 }} href={settings.facebook || '#'} target="_blank" rel="noreferrer" className="social-link" aria-label="Facebook"><Facebook /></motion.a>
               </div>
-            </motion.div>
+            </Reveal>
 
-            <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeInRight} className="contact-form-wrapper">
+            <Reveal variants={slideRight} className="contact-form-wrapper">
               <form onSubmit={handleContactSubmit}>
-                <h3 className="form-heading">Send Us A Message</h3>
-                <div className="form-group mb-4">
-                  <label className="form-label">Your Name *</label>
-                  <input
-                    type="text"
-                    required
-                    className="form-control"
-                    placeholder="Full Name"
+                <h3 className="form-heading">Message Bhejein</h3>
+                <p className="form-note">Hum aam taur par 1–2 ghante mein reply karte hain</p>
+
+                <div className="form-group">
+                  <label className="form-label" htmlFor="c-name">Aapka Naam *</label>
+                  <input id="c-name" type="text" required className="form-control"
+                    placeholder="Poora naam"
                     value={contactForm.name}
-                    onChange={(e) => setContactForm({ ...contactForm, name: e.target.value })}
-                  />
+                    onChange={(e) => setContactForm({ ...contactForm, name: e.target.value })} />
                 </div>
-                <div className="form-group mb-4">
-                  <label className="form-label">Phone Number *</label>
-                  <input
-                    type="tel"
-                    required
-                    className="form-control"
-                    placeholder="Phone Number"
+
+                <div className="form-group">
+                  <label className="form-label" htmlFor="c-phone">Phone Number *</label>
+                  <input id="c-phone" type="tel" required inputMode="tel" className="form-control"
+                    placeholder="10 digit mobile number"
                     value={contactForm.phone}
-                    onChange={(e) => setContactForm({ ...contactForm, phone: e.target.value })}
-                  />
+                    onChange={(e) => setContactForm({ ...contactForm, phone: e.target.value })} />
                 </div>
-                <div className="form-group mb-4">
-                  <label className="form-label">Your Message</label>
-                  <textarea
-                    className="form-control"
-                    rows={4}
-                    placeholder="Tell us about your event date, style preference, etc."
+
+                <div className="form-group">
+                  <label className="form-label" htmlFor="c-msg">Aapka Message</label>
+                  <textarea id="c-msg" className="form-control" rows={4}
+                    placeholder="Event ki date, kaunsa style pasand hai, kitne log — jo bhi batana ho"
                     value={contactForm.message}
-                    onChange={(e) => setContactForm({ ...contactForm, message: e.target.value })}
-                  ></textarea>
+                    onChange={(e) => setContactForm({ ...contactForm, message: e.target.value })} />
                 </div>
-                <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} type="submit" className="btn btn-primary btn-block">
-                  <MessageCircle className="w-5 h-5" /> Open Chat on WhatsApp
+
+                <motion.button whileTap={{ scale: 0.98 }} type="submit" className="btn btn-primary btn-block">
+                  <Send className="btn-icon" /> WhatsApp par Bhejein
                 </motion.button>
               </form>
-            </motion.div>
+            </Reveal>
           </div>
 
           <footer className="footer">
             <div className="footer-content">
-              <div className="footer-logo">{settings.businessName}</div>
-              <div className="footer-links">
+              <div className="footer-logo"><Flower className="footer-flower" /> {settings.businessName}</div>
+              <nav className="footer-links">
                 <a href="#hero">Home</a>
                 <a href="#services">Services</a>
                 <a href="#classes">Classes</a>
                 <a href="#products">Shop</a>
                 <a href="#gallery">Gallery</a>
-                <a href="/admin">Admin Dashboard</a>
-              </div>
-              <div className="copyright">
-                © {new Date().getFullYear()} {settings.businessName}. Crafted with ❤️ for Mehendi Lovers.
-              </div>
+                <a href="/admin">Admin</a>
+              </nav>
+              <p className="copyright">
+                © {new Date().getFullYear()} {settings.businessName} · Mehendi ke shaukeenon ke liye ❤️ se banaya gaya
+              </p>
             </div>
           </footer>
         </div>
       </section>
 
-      {/* 6. STICKY MOBILE BOTTOM BAR FOR INSTANT CONVERSION (HIDDEN WHEN MENU OPEN) */}
-      {!mobileMenuOpen && (
-        <div className="mobile-bottom-bar">
-          <a 
-            href={`https://wa.me/${waNumberClean}?text=${encodeURIComponent("Hi! I'd like to book a Mehendi session.")}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mobile-bottom-btn"
-          >
-            <MessageCircle className="w-5 h-5" /> Book Henna Session on WhatsApp
-          </a>
-        </div>
-      )}
+      {/* ===================== STICKY MOBILE CTA ===================== */}
+      <motion.div
+        className="mobile-bottom-bar"
+        initial={false}
+        animate={{ y: barHidden && !menuOpen ? 120 : 0 }}
+        transition={{ duration: 0.28, ease: EASE }}
+        aria-hidden={barHidden}
+      >
+        <a href={`tel:${settings.phone || settings.whatsapp || ''}`} className="bar-btn bar-btn-ghost" aria-label="Call karein">
+          <Phone />
+        </a>
+        <a
+          href={wa('Namaste! Mujhe mehendi session book karna hai.')}
+          target="_blank" rel="noopener noreferrer"
+          className="bar-btn bar-btn-primary"
+          onClick={() => buzz()}
+        >
+          <MessageCircle /> <span>WhatsApp par Book Karein</span>
+        </a>
+      </motion.div>
+
+      {/* Desktop FAB */}
+      <motion.a
+        whileHover={{ scale: 1.08 }}
+        whileTap={{ scale: 0.94 }}
+        href={wa('Namaste! Mujhe mehendi services ke baare mein jaanna hai.')}
+        target="_blank" rel="noopener noreferrer"
+        className="fab-whatsapp"
+        aria-label="WhatsApp par chat karein"
+      >
+        <MessageCircle className="fab-icon" />
+      </motion.a>
 
     </div>
   );
