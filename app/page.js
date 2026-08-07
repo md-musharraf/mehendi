@@ -1096,17 +1096,19 @@ function MainAppContent() {
         </div>
       </section>
 
-      {/* 6. STICKY MOBILE BOTTOM BAR FOR INSTANT CONVERSION */}
-      <div className="mobile-bottom-bar">
-        <a 
-          href={`https://wa.me/${waNumberClean}?text=${encodeURIComponent("Hi! I'd like to book a Mehendi session.")}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="mobile-bottom-btn"
-        >
-          <MessageCircle className="w-5 h-5" /> Book Henna Session on WhatsApp
-        </a>
-      </div>
+      {/* 6. STICKY MOBILE BOTTOM BAR FOR INSTANT CONVERSION (HIDDEN WHEN MENU OPEN) */}
+      {!mobileMenuOpen && (
+        <div className="mobile-bottom-bar">
+          <a 
+            href={`https://wa.me/${waNumberClean}?text=${encodeURIComponent("Hi! I'd like to book a Mehendi session.")}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mobile-bottom-btn"
+          >
+            <MessageCircle className="w-5 h-5" /> Book Henna Session on WhatsApp
+          </a>
+        </div>
+      )}
 
     </div>
   );

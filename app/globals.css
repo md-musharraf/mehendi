@@ -3104,161 +3104,23 @@ textarea.form-control {
 .nav-brand-glowora {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   font-family: 'Playfair Display', Georgia, serif;
   font-weight: 700;
   font-size: 1.15rem;
   color: var(--color-text);
   white-space: nowrap;
   text-decoration: none;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  flex-shrink: 0;
 }
 
-/* Cart Icon Button & Perfectly Positioned Badge */
-.cart-icon-btn {
-  position: relative !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  width: 40px !important;
-  height: 40px !important;
-  border-radius: 50% !important;
-  color: var(--color-text) !important;
-  text-decoration: none !important;
-  transition: background 0.2s ease !important;
-}
-
-.cart-icon-btn:hover {
-  background: rgba(0, 0, 0, 0.05) !important;
-}
-
-.cart-badge {
-  position: absolute !important;
-  top: 2px !important;
-  right: 2px !important;
-  width: 18px !important;
-  height: 18px !important;
-  background-color: var(--color-accent, #C86A7B) !important;
-  color: #FFFFFF !important;
-  border-radius: 50% !important;
-  font-size: 0.7rem !important;
-  font-weight: 700 !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  line-height: 1 !important;
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2) !important;
-  padding: 0 !important;
-  margin: 0 !important;
-}
-
-/* Mobile Menu Backdrop */
-.nav-backdrop {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  background: rgba(0, 0, 0, 0.4);
-  backdrop-filter: blur(4px);
-  z-index: 1999;
-}
-
-/* Hero Section Padding & Layout */
-.hero-glowora {
-  padding-top: 105px !important;
-  padding-bottom: 60px;
-  background-color: var(--color-background);
-  position: relative;
-  overflow: hidden;
-}
-
-.btn-pill-dark, .btn-pill-outline {
-  white-space: nowrap;
-}
-
-/* Mobile Sticky Bottom CTA Bar */
-.mobile-bottom-bar {
-  display: none;
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  background: rgba(255, 255, 255, 0.95);
-  backdrop-filter: blur(12px);
-  border-top: 1px solid #F3E3E5;
-  padding: 10px 16px;
-  z-index: 999;
-  box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.08);
-}
-
-.mobile-bottom-btn {
-  width: 100%;
+/* Filter Tabs Horizontal Scroll Reel */
+.filter-tabs {
   display: flex;
-  align-items: center;
-  justify-content: center;
   gap: 8px;
-  padding: 12px 16px;
-  background: #1C1917;
-  color: #FFFFFF !important;
-  font-weight: 700;
-  font-size: 0.9rem;
-  border-radius: 9999px;
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-/* Essential Utility Classes (Ensures layout works cleanly without Tailwind compilation) */
-.w-full { width: 100%; }
-.h-full { height: 100%; }
-.w-4 { width: 1rem; height: 1rem; }
-.w-5 { width: 1.25rem; height: 1.25rem; }
-.w-6 { width: 1.5rem; height: 1.5rem; }
-.w-8 { width: 2rem; height: 2rem; }
-.h-4 { height: 1rem; }
-.h-5 { height: 1.25rem; }
-.h-6 { height: 1.5rem; }
-.h-8 { height: 2rem; }
-.flex { display: flex; }
-.flex-col { flex-direction: column; }
-.flex-wrap { flex-wrap: wrap; }
-.items-center { align-items: center; }
-.justify-between { justify-content: space-between; }
-.justify-center { justify-content: center; }
-.gap-1 { gap: 0.25rem; }
-.gap-2 { gap: 0.5rem; }
-.gap-4 { gap: 1rem; }
-.gap-6 { gap: 1.5rem; }
-.gap-8 { gap: 2rem; }
-.gap-12 { gap: 3rem; }
-.text-xs { font-size: 0.75rem; }
-.text-sm { font-size: 0.875rem; }
-.text-base { font-size: 1rem; }
-.text-lg { font-size: 1.125rem; }
-.text-xl { font-size: 1.25rem; }
-.text-3xl { font-size: 1.875rem; }
-.text-4xl { font-size: 2.25rem; }
-.text-5xl { font-size: 3rem; }
-.text-6xl { font-size: 3.75rem; }
-.text-center { text-align: center; }
-.font-bold { font-weight: 700; }
-.font-serif { font-family: 'Playfair Display', Georgia, serif; }
-.relative { position: relative; }
-.absolute { position: absolute; }
-.overflow-hidden { overflow: hidden; }
-.rounded-full { border-radius: 9999px; }
-.rounded-3xl { border-radius: 1.5rem; }
-.bg-white { background-color: #FFFFFF; }
-.bg-background { background-color: #FAF0F2; }
-
-@media (min-width: 769px) {
-  .md\:hidden { display: none !important; }
-  .md\:flex { display: flex !important; }
-  .md\:grid-cols-2 { grid-template-columns: repeat(2, 1fr); }
-  .md\:grid-cols-5 { grid-template-columns: repeat(5, 1fr); }
-  .md\:text-5xl { font-size: 3rem; }
-  .md\:text-6xl { font-size: 3.75rem; }
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-bottom: 2rem;
 }
 
 /* Mobile Media Queries (De-cluttered, Spacious & Breathable UI for Mobile) */
@@ -3269,7 +3131,7 @@ textarea.form-control {
   }
 
   body {
-    padding-bottom: 80px;
+    padding-bottom: 95px !important;
   }
 
   /* 2. SLEEK GLASSMORPHIC FLOATING BOTTOM BAR */
@@ -3315,20 +3177,60 @@ textarea.form-control {
   }
 
   .nav-brand-glowora {
-    font-size: 0.95rem;
-    max-width: 175px;
+    font-size: 0.9rem !important;
+    max-width: none !important;
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+  }
+
+  /* 4. SECTION HEADINGS MOBILE RESPONSIVE — NO OVERFLOW */
+  .section-title, .glowora-title, .royal-heading, .classic-heading {
+    font-size: 1.5rem !important;
+    line-height: 1.25 !important;
+    white-space: normal !important;
+    word-wrap: break-word !important;
+    overflow-wrap: break-word !important;
+    max-width: 100% !important;
+    text-align: center !important;
+    left: 0 !important;
+    transform: none !important;
+    margin-bottom: 0.75rem !important;
+  }
+
+  .section-subtitle {
+    font-size: 0.85rem !important;
+    margin-bottom: 1.25rem !important;
+    max-width: 95% !important;
+  }
+
+  /* 5. FILTER TABS HORIZONTAL TOUCH REEL ON MOBILE */
+  .filter-tabs {
+    display: flex !important;
+    gap: 8px !important;
+    overflow-x: auto !important;
+    padding: 4px 10px 12px 10px !important;
+    justify-content: flex-start !important;
+    scrollbar-width: none !important;
+    -webkit-overflow-scrolling: touch !important;
+    margin-bottom: 1.25rem !important;
+  }
+
+  .filter-tabs::-webkit-scrollbar {
+    display: none !important;
+  }
+
+  .filter-btn {
+    flex-shrink: 0 !important;
+    white-space: nowrap !important;
+    font-size: 0.8rem !important;
+    padding: 6px 16px !important;
+    border-radius: 9999px !important;
   }
 
   .glowora-hero-grid {
     grid-template-columns: 1fr;
     gap: 1.5rem;
     text-align: center;
-  }
-
-  .glowora-title {
-    font-size: 1.85rem !important;
-    line-height: 1.22 !important;
-    margin-bottom: 0.75rem !important;
   }
 
   .glowora-pill-tag {
@@ -3344,7 +3246,7 @@ textarea.form-control {
     border-radius: 20px;
   }
 
-  /* 4. COMPACT HERO BUTTONS & TRUST STRIP */
+  /* 6. COMPACT HERO BUTTONS & TRUST STRIP */
   .btn-pill-dark, .btn-pill-outline {
     padding: 10px 16px;
     font-size: 0.82rem;
@@ -3368,7 +3270,7 @@ textarea.form-control {
     font-size: 0.75rem;
   }
 
-  /* 5. COMPACT CATEGORY & PRODUCT CARDS */
+  /* 7. COMPACT CATEGORY & PRODUCT CARDS */
   .glowora-cat-grid {
     grid-template-columns: repeat(2, 1fr);
     gap: 0.75rem;
@@ -3400,7 +3302,7 @@ textarea.form-control {
     padding: 0.5rem !important;
   }
 
-  /* 6. BANNER & STATS */
+  /* 8. BANNER & STATS */
   .glowora-banner-grid {
     grid-template-columns: 1fr;
     gap: 1.25rem;
@@ -3431,6 +3333,7 @@ textarea.form-control {
     font-size: 0.85rem;
   }
 }
+
 
 
 
