@@ -3211,22 +3211,57 @@ textarea.form-control {
   .md\:text-6xl { font-size: 3.75rem; }
 }
 
-/* Mobile Media Queries (Young Girl & Mobile Audience Target) */
+/* Mobile Media Queries (De-cluttered, Spacious & Breathable UI for Mobile) */
 @media (max-width: 768px) {
+  /* 1. HIDE DUPLICATE FLOATING FAB ON MOBILE — SINGLE SLEEK BOTTOM ACTION BAR */
   .fab-whatsapp {
-    bottom: 80px !important;
-    right: 16px !important;
-    width: 52px !important;
-    height: 52px !important;
-    z-index: 1000 !important;
+    display: none !important;
   }
 
+  body {
+    padding-bottom: 80px;
+  }
+
+  /* 2. SLEEK GLASSMORPHIC FLOATING BOTTOM BAR */
   .mobile-bottom-bar {
     display: block;
+    position: fixed;
+    bottom: 12px;
+    left: 16px;
+    right: 16px;
+    background: rgba(28, 25, 23, 0.95);
+    backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 9999px;
+    padding: 6px;
+    z-index: 1000;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
   }
-  
-  body {
-    padding-bottom: 70px;
+
+  .mobile-bottom-btn {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 18px;
+    background: transparent;
+    color: #FFFFFF !important;
+    font-weight: 700;
+    font-size: 0.85rem;
+    border-radius: 9999px;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  /* 3. BREATHABLE SECTION & HERO SPACING */
+  .section {
+    padding: 2.25rem 0 !important;
+  }
+
+  .hero-glowora {
+    padding-top: 85px !important;
+    padding-bottom: 2rem !important;
   }
 
   .nav-brand-glowora {
@@ -3236,59 +3271,117 @@ textarea.form-control {
 
   .glowora-hero-grid {
     grid-template-columns: 1fr;
-    gap: 2rem;
+    gap: 1.5rem;
     text-align: center;
   }
 
   .glowora-title {
-    font-size: 2.25rem !important;
-    line-height: 1.25 !important;
+    font-size: 1.85rem !important;
+    line-height: 1.22 !important;
+    margin-bottom: 0.75rem !important;
   }
 
+  .glowora-pill-tag {
+    font-size: 0.7rem;
+    padding: 4px 12px;
+    margin-bottom: 0.75rem;
+  }
+
+  .hero-glowora-img {
+    height: 280px !important;
+    width: 100%;
+    object-fit: cover;
+    border-radius: 20px;
+  }
+
+  /* 4. COMPACT HERO BUTTONS & TRUST STRIP */
   .btn-pill-dark, .btn-pill-outline {
-    padding: 10px 18px;
-    font-size: 0.85rem;
+    padding: 10px 16px;
+    font-size: 0.82rem;
     justify-content: center;
   }
 
   .glowora-trust-bar {
     justify-content: center;
-    gap: 1rem;
+    gap: 0.75rem 1.25rem;
+    margin-top: 1.25rem;
   }
 
+  .trust-item {
+    font-size: 0.75rem;
+    gap: 6px;
+  }
+
+  .trust-icon {
+    width: 24px;
+    height: 24px;
+    font-size: 0.75rem;
+  }
+
+  /* 5. COMPACT CATEGORY & PRODUCT CARDS */
   .glowora-cat-grid {
     grid-template-columns: repeat(2, 1fr);
-    gap: 1rem;
+    gap: 0.75rem;
   }
 
+  .glowora-cat-card {
+    padding: 1rem 0.5rem !important;
+    border-radius: 16px !important;
+  }
+
+  .glowora-cat-img-wrap {
+    width: 80px !important;
+    height: 80px !important;
+    margin-bottom: 0.5rem !important;
+    border-radius: 14px !important;
+  }
+
+  .glowora-products-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.75rem;
+  }
+
+  .glowora-product-card {
+    border-radius: 16px !important;
+  }
+
+  .glowora-product-card .h-56 {
+    height: 135px !important;
+    padding: 0.5rem !important;
+  }
+
+  /* 6. BANNER & STATS */
   .glowora-banner-grid {
     grid-template-columns: 1fr;
-    gap: 1.5rem;
+    gap: 1.25rem;
     text-align: center;
+  }
+
+  .glowora-banner {
+    padding: 1.75rem 1rem;
+    border-radius: 20px;
   }
 
   .glowora-banner-stats {
     flex-direction: row;
     justify-content: space-around;
-    padding: 1rem;
-  }
-
-  .glowora-products-grid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 1rem;
-  }
-
-  .glowora-banner {
-    padding: 2rem 1.25rem;
+    padding: 0.85rem 1rem;
+    border-radius: 16px;
   }
 
   .floating-circle-badge {
     top: 10px;
     right: 10px;
-    width: 75px;
-    height: 75px;
+    width: 70px;
+    height: 70px;
+    padding: 4px;
+  }
+
+  .floating-circle-badge .badge-val {
+    font-size: 0.85rem;
   }
 }
+
 
 
 

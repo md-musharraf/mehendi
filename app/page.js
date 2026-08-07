@@ -430,7 +430,7 @@ function MainAppContent() {
                 <img 
                   src="/assets/mehendi_artist.png" 
                   alt="Nilu Mehendi Art" 
-                  className="w-full h-[520px] object-cover" 
+                  className="hero-glowora-img w-full h-[520px] object-cover" 
                 />
               </div>
 
