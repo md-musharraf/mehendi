@@ -307,7 +307,7 @@ function MainAppContent() {
       {/* 1. GLOWORA NAVBAR */}
       <nav className="navbar">
         <div className="container flex items-center justify-between py-4">
-          <a href="#hero" className="flex items-center gap-2 text-xl font-bold font-serif">
+          <a href="#hero" className="nav-brand-glowora">
             <Flower className="w-6 h-6 text-accent" />
             <span>{settings.businessName || 'Nilu Mehendi Art'}</span>
           </a>
@@ -370,7 +370,7 @@ function MainAppContent() {
       </div>
 
       {/* 2. GLOWORA HERO SECTION */}
-      <section className="section bg-background pt-12 pb-20 overflow-hidden" id="hero">
+      <section className="hero-glowora" id="hero">
         <div className="container">
           <div className="glowora-hero-grid">
             
