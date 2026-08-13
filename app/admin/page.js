@@ -52,6 +52,50 @@ export default function AdminPage() {
   const [galleryForm, setGalleryForm] = useState({ url: '', category: 'bridal' });
   const [testimonialForm, setTestimonialForm] = useState({ name: '', rating: 5, date: '', text: '' });
 
+  // --- UPLOAD STATE ---
+  const [uploadingKey, setUploadingKey] = useState(null);
+
+  const handleFileUpload = async (e, formKey, fieldName = 'image') => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setUploadingKey(formKey);
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+
+      const res = await fetch('/api/upload', {
+        method: 'POST',
+        body: formData,
+      });
+
+      const data = await res.json();
+      if (res.ok && data.url) {
+        if (formKey === 'service') {
+          setServiceForm(prev => ({ ...prev, [fieldName]: data.url }));
+        } else if (formKey === 'product') {
+          setProductForm(prev => ({ ...prev, [fieldName]: data.url }));
+        } else if (formKey === 'gallery') {
+          setGalleryForm(prev => ({ ...prev, url: data.url }));
+        }
+
+        showToast(
+          data.provider === 'imagekit'
+            ? '✨ Photo uploaded to ImageKit Cloud CDN!'
+            : '✅ Photo uploaded successfully (Local storage)!',
+          'success'
+        );
+      } else {
+        showToast(data.error || 'Upload failed', 'error');
+      }
+    } catch (err) {
+      console.error('File upload error:', err);
+      showToast('Error uploading file', 'error');
+    } finally {
+      setUploadingKey(null);
+    }
+  };
+
   // --- TOAST NOTIFICATIONS ---
   const [toasts, setToasts] = useState([]);
   const showToast = (message, type = 'info') => {
@@ -786,8 +830,37 @@ export default function AdminPage() {
                     <input type="text" required className="form-control" value={serviceForm.price} onChange={e => setServiceForm({ ...serviceForm, price: e.target.value })} />
                   </div>
                   <div className="form-group mb-3">
-                    <label className="form-label">Image Path</label>
-                    <input type="text" required className="form-control" value={serviceForm.image} onChange={e => setServiceForm({ ...serviceForm, image: e.target.value })} />
+                    <label className="form-label flex justify-between items-center">
+                      <span>Service Image</span>
+                      <span className="upload-badge"><Upload className="btn-inline-icon" /> ImageKit / Storage</span>
+                    </label>
+                    <div className="upload-box">
+                      <input 
+                        type="file" 
+                        accept="image/*" 
+                        className="upload-box-input" 
+                        onChange={(e) => handleFileUpload(e, 'service', 'image')}
+                      />
+                      <div className="upload-box-content">
+                        {uploadingKey === 'service' ? (
+                          <>
+                            <RefreshCw className="upload-box-icon animate-spin" />
+                            <span>Uploading photo...</span>
+                          </>
+                        ) : (
+                          <>
+                            <Upload className="upload-box-icon" />
+                            <span><strong>Upload Photo</strong> (Click or Drag & Drop)</span>
+                          </>
+                        )}
+                      </div>
+                    </div>
+                    {serviceForm.image && (
+                      <div className="upload-preview">
+                        <img src={serviceForm.image} alt="Preview" />
+                      </div>
+                    )}
+                    <input type="text" required placeholder="Image URL / Path" className="form-control mt-2" value={serviceForm.image} onChange={e => setServiceForm({ ...serviceForm, image: e.target.value })} />
                   </div>
                   <div className="form-group mb-3">
                     <label className="form-label">Description</label>
@@ -847,8 +920,37 @@ export default function AdminPage() {
                     <input type="number" required className="form-control" value={productForm.price} onChange={e => setProductForm({ ...productForm, price: parseFloat(e.target.value) })} />
                   </div>
                   <div className="form-group mb-3">
-                    <label className="form-label">Image Path</label>
-                    <input type="text" required className="form-control" value={productForm.image} onChange={e => setProductForm({ ...productForm, image: e.target.value })} />
+                    <label className="form-label flex justify-between items-center">
+                      <span>Product Image</span>
+                      <span className="upload-badge"><Upload className="btn-inline-icon" /> ImageKit / Storage</span>
+                    </label>
+                    <div className="upload-box">
+                      <input 
+                        type="file" 
+                        accept="image/*" 
+                        className="upload-box-input" 
+                        onChange={(e) => handleFileUpload(e, 'product', 'image')}
+                      />
+                      <div className="upload-box-content">
+                        {uploadingKey === 'product' ? (
+                          <>
+                            <RefreshCw className="upload-box-icon animate-spin" />
+                            <span>Uploading photo...</span>
+                          </>
+                        ) : (
+                          <>
+                            <Upload className="upload-box-icon" />
+                            <span><strong>Upload Photo</strong> (Click or Drag & Drop)</span>
+                          </>
+                        )}
+                      </div>
+                    </div>
+                    {productForm.image && (
+                      <div className="upload-preview">
+                        <img src={productForm.image} alt="Preview" />
+                      </div>
+                    )}
+                    <input type="text" required placeholder="Image URL / Path" className="form-control mt-2" value={productForm.image} onChange={e => setProductForm({ ...productForm, image: e.target.value })} />
                   </div>
                   <button type="submit" className="btn btn-primary w-full mt-4">Save Product</button>
                 </form>
@@ -875,8 +977,37 @@ export default function AdminPage() {
               {activeModal === 'gallery' && (
                 <form onSubmit={(e) => { e.preventDefault(); handleSaveItem('gallery', { image: galleryForm.url, category: galleryForm.category }, !!editingItem, editingItem?.id); }}>
                   <div className="form-group mb-3">
-                    <label className="form-label">Image URL / Path</label>
-                    <input type="text" required className="form-control" value={galleryForm.url} onChange={e => setGalleryForm({ ...galleryForm, url: e.target.value })} />
+                    <label className="form-label flex justify-between items-center">
+                      <span>Gallery Photo</span>
+                      <span className="upload-badge"><Upload className="btn-inline-icon" /> ImageKit / Storage</span>
+                    </label>
+                    <div className="upload-box">
+                      <input 
+                        type="file" 
+                        accept="image/*" 
+                        className="upload-box-input" 
+                        onChange={(e) => handleFileUpload(e, 'gallery', 'url')}
+                      />
+                      <div className="upload-box-content">
+                        {uploadingKey === 'gallery' ? (
+                          <>
+                            <RefreshCw className="upload-box-icon animate-spin" />
+                            <span>Uploading photo...</span>
+                          </>
+                        ) : (
+                          <>
+                            <Upload className="upload-box-icon" />
+                            <span><strong>Upload Photo</strong> (Click or Drag & Drop)</span>
+                          </>
+                        )}
+                      </div>
+                    </div>
+                    {galleryForm.url && (
+                      <div className="upload-preview">
+                        <img src={galleryForm.url} alt="Preview" />
+                      </div>
+                    )}
+                    <input type="text" required placeholder="Image URL / Path" className="form-control mt-2" value={galleryForm.url} onChange={e => setGalleryForm({ ...galleryForm, url: e.target.value })} />
                   </div>
                   <div className="form-group mb-3">
                     <label className="form-label">Category</label>
