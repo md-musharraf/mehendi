@@ -241,15 +241,15 @@ export default function AdminPage() {
     setActiveModal(type);
 
     if (type === 'service') {
-      setServiceForm(item ? { name: item.name, category: item.category, price: item.price, image: item.image, description: item.description } : { name: '', category: 'bridal', price: '', image: '/assets/bridal_mehendi.png', description: '' });
+      setServiceForm(item ? { name: item.name, category: item.category, price: item.price, image: item.image, description: item.description } : { name: '', category: 'bridal', price: '', image: '', description: '' });
     } else if (type === 'class') {
       setClassForm(item ? { title: item.title, type: item.type, status: item.status, date: item.date, time: item.time, duration: item.duration, price: item.price, capacity: item.capacity, enrolled: item.enrolled, description: item.description } : { title: '', type: 'beginner', status: 'upcoming', date: '', time: '', duration: '', price: '', capacity: 20, enrolled: 0, description: '' });
     } else if (type === 'product') {
-      setProductForm(item ? { name: item.name, category: item.category, price: item.price, image: item.image, description: item.description, inStock: item.inStock } : { name: '', category: 'powder', price: '', image: '/assets/products_collection.png', description: '', inStock: true });
+      setProductForm(item ? { name: item.name, category: item.category, price: item.price, image: item.image, description: item.description, inStock: item.inStock } : { name: '', category: 'powder', price: '', image: '', description: '', inStock: true });
     } else if (type === 'offer') {
       setOfferForm(item ? { title: item.title, discount: item.discount, validUntil: item.validUntil, description: item.description, isActive: item.isActive } : { title: '', discount: '', validUntil: '', description: '', isActive: true });
     } else if (type === 'gallery') {
-      setGalleryForm(item ? { url: item.url || item.image, category: item.category } : { url: '/assets/bridal_mehendi.png', category: 'bridal' });
+      setGalleryForm(item ? { url: item.url || item.image, category: item.category } : { url: '', category: 'bridal' });
     } else if (type === 'testimonial') {
       setTestimonialForm(item ? { name: item.name, rating: item.rating, date: item.date, text: item.text } : { name: '', rating: 5, date: '', text: '' });
     }
@@ -495,7 +495,7 @@ export default function AdminPage() {
                   <tbody>
                     {services.map(srv => (
                       <tr key={srv.id}>
-                        <td><img src={srv.image || '/assets/bridal_mehendi.png'} alt="img" className="td-img" /></td>
+                        <td><img src={srv.image || 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=400&q=80'} alt="img" className="td-img" /></td>
                         <td><strong>{srv.name}</strong></td>
                         <td><span className="badge badge-primary">{srv.category}</span></td>
                         <td>{srv.price}</td>
@@ -578,7 +578,7 @@ export default function AdminPage() {
                   <tbody>
                     {products.map(prd => (
                       <tr key={prd.id}>
-                        <td><img src={prd.image || '/assets/products_collection.png'} alt="img" className="td-img" /></td>
+                        <td><img src={prd.image || 'https://images.unsplash.com/photo-1608248597263-0057e43a4522?auto=format&fit=crop&w=400&q=80'} alt="img" className="td-img" /></td>
                         <td><strong>{prd.name}</strong></td>
                         <td><span className="badge badge-primary">{prd.category}</span></td>
                         <td>₹{prd.price}</td>

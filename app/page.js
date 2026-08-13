@@ -340,7 +340,7 @@ function MainAppContent() {
   /* ---------------- HELPERS ---------------- */
   const waNumber = settings.whatsapp ? settings.whatsapp.replace(/[^0-9]/g, '') : '919204261238';
   const wa = (text) => `https://wa.me/${waNumber}?text=${encodeURIComponent(text)}`;
-  const fallbackImg = '/assets/hero_mehendi.png';
+  const fallbackImg = 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=800&q=80';
 
   const filteredProducts = productFilter === 'all'
     ? products
@@ -398,11 +398,11 @@ function MainAppContent() {
   ];
 
   const categories = [
-    { title: 'Bridal Mehendi', count: '12 Packages', img: '/assets/bridal_mehendi.png' },
-    { title: 'Arabic Fusion', count: '18 Designs', img: '/assets/hero_mehendi.png' },
-    { title: 'Organic Cones', count: '15 Products', img: '/assets/products_collection.png' },
-    { title: 'Henna Oils', count: '10 Products', img: '/assets/products_collection.png' },
-    { title: 'Bridal Kits', count: '8 Kits', img: '/assets/mehendi_artist.png' }
+    { title: 'Bridal Mehendi', count: '12 Packages', img: 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=800&q=80' },
+    { title: 'Arabic Fusion', count: '18 Designs', img: 'https://images.unsplash.com/photo-1596462502278-27bfdc403348?auto=format&fit=crop&w=800&q=80' },
+    { title: 'Organic Cones', count: '15 Products', img: 'https://images.unsplash.com/photo-1608248597263-0057e43a4522?auto=format&fit=crop&w=800&q=80' },
+    { title: 'Henna Oils', count: '10 Products', img: 'https://images.unsplash.com/photo-1608248597263-0057e43a4522?auto=format&fit=crop&w=800&q=80' },
+    { title: 'Bridal Kits', count: '8 Kits', img: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=800&q=80' }
   ];
 
   const trustItems = [
@@ -624,7 +624,7 @@ function MainAppContent() {
             >
               <div className="hero-frame">
                 <img
-                  src="/assets/mehendi_artist.png"
+                  src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=800&q=80"
                   alt="Nilu Mehendi Art ki artist bridal mehendi lagate hue"
                   className="hero-glowora-img"
                   width={640}
@@ -762,7 +762,7 @@ function MainAppContent() {
                 </button>
 
                 <div className="product-thumb">
-                  <img src={prd.image || '/assets/products_collection.png'} alt={prd.name} loading="lazy" decoding="async" width={300} height={300} />
+                  <img src={prd.image || 'https://images.unsplash.com/photo-1608248597263-0057e43a4522?auto=format&fit=crop&w=800&q=80'} alt={prd.name} loading="lazy" decoding="async" width={300} height={300} />
                 </div>
 
                 <div className="product-body">
@@ -809,7 +809,7 @@ function MainAppContent() {
 
           <div className="about-grid">
             <Reveal variants={slideLeft} className="about-img-wrapper">
-              <img src="/assets/mehendi_artist.png" alt="Mehendi artist kaam karte hue" className="about-img" loading="lazy" decoding="async" width={600} height={600} />
+              <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=800&q=80" alt="Mehendi artist kaam karte hue" className="about-img" loading="lazy" decoding="async" width={600} height={600} />
             </Reveal>
 
             <Reveal variants={slideRight} className="about-text">
@@ -911,7 +911,7 @@ function MainAppContent() {
             {services.map((srv, idx) => (
               <motion.article key={srv.id || `srv-${idx}`} variants={popIn} className="card">
                 <div className="card-img-wrapper">
-                  <img src={srv.image || '/assets/bridal_mehendi.png'} alt={srv.name} className="card-img" loading="lazy" decoding="async" width={520} height={340} />
+                  <img src={srv.image || 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=800&q=80'} alt={srv.name} className="card-img" loading="lazy" decoding="async" width={520} height={340} />
                   <span className="card-overlay" />
                 </div>
                 <div className="card-body">
@@ -1099,7 +1099,7 @@ function MainAppContent() {
                   className="card product-card"
                 >
                   <div className="card-img-wrapper">
-                    <img src={prd.image || '/assets/products_collection.png'} alt={prd.name} className="card-img" loading="lazy" decoding="async" width={400} height={400} />
+                    <img src={prd.image || 'https://images.unsplash.com/photo-1608248597263-0057e43a4522?auto=format&fit=crop&w=800&q=80'} alt={prd.name} className="card-img" loading="lazy" decoding="async" width={400} height={400} />
                   </div>
                   <div className="card-body">
                     <h3 className="card-title">{prd.name}</h3>
