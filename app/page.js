@@ -281,6 +281,40 @@ function MainAppContent() {
     return () => observer.disconnect();
   }, []);
 
+  /* ---------------- SECTION REFRESH PERSISTENCE ---------------- */
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const hash = window.location.hash ? window.location.hash.replace('#', '') : '';
+    const savedSection = hash || sessionStorage.getItem('mehendi_active_section');
+    if (savedSection && SECTION_IDS.includes(savedSection) && savedSection !== 'hero') {
+      setTimeout(() => {
+        const el = document.getElementById(savedSection);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth' });
+          setActiveSection(savedSection);
+        }
+      }, 250);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!activeSection || typeof window === 'undefined') return;
+    try {
+      sessionStorage.setItem('mehendi_active_section', activeSection);
+      if (activeSection !== 'hero') {
+        if (window.history && window.history.replaceState) {
+          window.history.replaceState(null, '', `#${activeSection}`);
+        }
+      } else if (window.location.hash) {
+        if (window.history && window.history.replaceState) {
+          window.history.replaceState(null, '', window.location.pathname);
+        }
+      }
+    } catch (e) {
+      console.warn('Section state save:', e);
+    }
+  }, [activeSection]);
+
   /* ---------------- COUNTDOWN ---------------- */
   useEffect(() => {
     if (!offer?.validUntil || !offer.isActive) return;

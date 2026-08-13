@@ -19,9 +19,26 @@ export default function AdminPage() {
   const [passwordInput, setPasswordInput] = useState('');
   const [authError, setAuthError] = useState('');
 
-  // --- NAVIGATION STATE ---
+  // --- NAVIGATION STATE & REFRESH PERSISTENCE ---
   const [activePanel, setActivePanel] = useState('dashboard');
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+
+  const switchPanel = (panelName) => {
+    setActivePanel(panelName);
+    try {
+      localStorage.setItem('mehendi_admin_active_panel', panelName);
+      sessionStorage.setItem('mehendi_admin_active_panel', panelName);
+      if (typeof window !== 'undefined') {
+        if (window.history && window.history.replaceState) {
+          window.history.replaceState(null, '', `#${panelName}`);
+        } else {
+          window.location.hash = panelName;
+        }
+      }
+    } catch (e) {
+      console.warn('Panel save warning:', e);
+    }
+  };
 
   // --- DATA STATES (FETCHED FROM MONGODB API) ---
   const [services, setServices] = useState([]);
@@ -106,10 +123,16 @@ export default function AdminPage() {
     }, 3500);
   };
 
-  // --- CHECK AUTH SESSION ON MOUNT ---
+  // --- CHECK AUTH SESSION & RESTORE ACTIVE PANEL ON MOUNT ---
   useEffect(() => {
     setMounted(true);
     try {
+      const hash = typeof window !== 'undefined' && window.location.hash ? window.location.hash.replace('#', '') : '';
+      const savedPanel = hash || localStorage.getItem('mehendi_admin_active_panel') || sessionStorage.getItem('mehendi_admin_active_panel');
+      const validPanels = ['dashboard', 'services', 'classes', 'products', 'offers', 'gallery', 'testimonials', 'registrations', 'settings'];
+      if (savedPanel && validPanels.includes(savedPanel)) {
+        setActivePanel(savedPanel);
+      }
       const authSession = sessionStorage.getItem('mehendi_admin_auth') || localStorage.getItem('mehendi_admin_auth');
       if (authSession === 'true') {
         setIsAuthenticated(true);
@@ -359,31 +382,31 @@ export default function AdminPage() {
         </div>
         <nav className="sidebar-nav">
           <ul>
-            <li className={`nav-item ${activePanel === 'dashboard' ? 'active' : ''}`} onClick={() => setActivePanel('dashboard')}>
+            <li className={`nav-item ${activePanel === 'dashboard' ? 'active' : ''}`} onClick={() => { switchPanel('dashboard'); setMobileSidebarOpen(false); }}>
               <LayoutDashboard className="btn-inline-icon" /> Dashboard
             </li>
-            <li className={`nav-item ${activePanel === 'services' ? 'active' : ''}`} onClick={() => setActivePanel('services')}>
+            <li className={`nav-item ${activePanel === 'services' ? 'active' : ''}`} onClick={() => { switchPanel('services'); setMobileSidebarOpen(false); }}>
               <Palette className="btn-inline-icon" /> Services
             </li>
-            <li className={`nav-item ${activePanel === 'classes' ? 'active' : ''}`} onClick={() => setActivePanel('classes')}>
+            <li className={`nav-item ${activePanel === 'classes' ? 'active' : ''}`} onClick={() => { switchPanel('classes'); setMobileSidebarOpen(false); }}>
               <GraduationCap className="btn-inline-icon" /> Classes
             </li>
-            <li className={`nav-item ${activePanel === 'products' ? 'active' : ''}`} onClick={() => setActivePanel('products')}>
+            <li className={`nav-item ${activePanel === 'products' ? 'active' : ''}`} onClick={() => { switchPanel('products'); setMobileSidebarOpen(false); }}>
               <ShoppingBag className="btn-inline-icon" /> Products
             </li>
-            <li className={`nav-item ${activePanel === 'offers' ? 'active' : ''}`} onClick={() => setActivePanel('offers')}>
+            <li className={`nav-item ${activePanel === 'offers' ? 'active' : ''}`} onClick={() => { switchPanel('offers'); setMobileSidebarOpen(false); }}>
               <Tag className="btn-inline-icon" /> Offers
             </li>
-            <li className={`nav-item ${activePanel === 'gallery' ? 'active' : ''}`} onClick={() => setActivePanel('gallery')}>
+            <li className={`nav-item ${activePanel === 'gallery' ? 'active' : ''}`} onClick={() => { switchPanel('gallery'); setMobileSidebarOpen(false); }}>
               <ImageIcon className="btn-inline-icon" /> Gallery
             </li>
-            <li className={`nav-item ${activePanel === 'testimonials' ? 'active' : ''}`} onClick={() => setActivePanel('testimonials')}>
+            <li className={`nav-item ${activePanel === 'testimonials' ? 'active' : ''}`} onClick={() => { switchPanel('testimonials'); setMobileSidebarOpen(false); }}>
               <MessageCircle className="btn-inline-icon" /> Testimonials
             </li>
-            <li className={`nav-item ${activePanel === 'registrations' ? 'active' : ''}`} onClick={() => setActivePanel('registrations')}>
+            <li className={`nav-item ${activePanel === 'registrations' ? 'active' : ''}`} onClick={() => { switchPanel('registrations'); setMobileSidebarOpen(false); }}>
               <ClipboardList className="btn-inline-icon" /> Registrations
             </li>
-            <li className={`nav-item ${activePanel === 'settings' ? 'active' : ''}`} onClick={() => setActivePanel('settings')}>
+            <li className={`nav-item ${activePanel === 'settings' ? 'active' : ''}`} onClick={() => { switchPanel('settings'); setMobileSidebarOpen(false); }}>
               <Settings className="btn-inline-icon" /> Settings
             </li>
           </ul>
