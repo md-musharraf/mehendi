@@ -1,18 +1,17 @@
-import './globals.css';
-import './stitch-theme.css';
+import './henna-noor.css';
 
 export const metadata = {
-  title: 'Nilu Mehendi Art | Bridal & Party Mehendi, Classes aur Organic Products',
+  title: 'Henna & Noor | Artisanal Bridal Mehendi & Studio Academy',
   description:
-    'Bridal mehendi, party designs, professional mehendi classes aur 100% natural henna products. Gehra mahogany rang ki guarantee. Abhi WhatsApp par book karein.',
+    'Bespoke Rajasthani bridal storytelling and hands-on offline certification classes in Jaipur and South Delhi. 100% organic Sojat henna.',
   keywords: [
-    'mehendi', 'henna', 'bridal mehendi', 'mehendi classes', 'mehendi design',
-    'natural henna', 'mehendi powder', 'mehendi artist', 'Nilu Mehendi Art'
+    'Henna & Noor', 'mehendi', 'henna', 'bridal mehendi', 'mehendi classes',
+    'Rajasthani bridal', 'Indo-Arabic', 'Jaipur mehendi studio', 'South Delhi'
   ],
   openGraph: {
-    title: 'Nilu Mehendi Art | Haathon Par Khilti Asli Mehendi',
+    title: 'Henna & Noor | Artisanal Bridal Mehendi & Studio Craft',
     description:
-      '100% natural henna, 5+ saal ka tajurba, 500+ khush dulhanein. Bridal mehendi, classes aur organic products.',
+      'Bespoke Rajasthani bridal storytelling and hands-on offline certification classes in Jaipur and South Delhi.',
     type: 'website',
     locale: 'en_IN'
   }
