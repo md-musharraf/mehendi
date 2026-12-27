@@ -1,4 +1,5 @@
 import './globals.css';
+import './stitch-theme.css';
 
 export const metadata = {
   title: 'Nilu Mehendi Art | Bridal & Party Mehendi, Classes aur Organic Products',
@@ -23,7 +24,7 @@ export const viewport = {
   initialScale: 1,
   maximumScale: 5,
   viewportFit: 'cover',
-  themeColor: '#FAF0F2'
+  themeColor: '#FFF8F6'
 };
 
 export default function RootLayout({ children }) {
@@ -33,7 +34,7 @@ export default function RootLayout({ children }) {
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
-          href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,500&family=Inter:wght@400;500;600;700;800&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Red+Hat+Mono:wght@400;500;600&display=swap"
           rel="stylesheet"
         />
         {/* Reveal animations content ko opacity:0 se shuru karte hain. Agar JS

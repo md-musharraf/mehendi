@@ -4,13 +4,13 @@ export const dynamic = 'force-dynamic';
 
 import React, { useState, useEffect, useRef, useCallback, Component } from 'react';
 import {
-  motion, AnimatePresence, useScroll, useSpring,
+  motion, AnimatePresence, useScroll, useSpring, useTransform,
   useMotionValueEvent, useReducedMotion, useInView
 } from 'framer-motion';
 import {
   GraduationCap, ShoppingBag, MessageCircle, CheckCircle, AlertCircle,
   Clock, Star, Quote, Phone, Mail, MapPin, Instagram, Facebook, Menu, X,
-  ChevronLeft, ChevronRight, ZoomIn, Sparkles, Flower, Search,
+  ChevronLeft, ChevronRight, ZoomIn, Sparkles, Flower, Search, Calendar,
   Heart, ArrowRight, ShieldCheck, Leaf, Users, Award, Send, ArrowUpRight
 } from 'lucide-react';
 import {
@@ -55,7 +55,7 @@ class ErrorBoundary extends Component {
 /* ============================================================
    MOTION PRESETS — 150–320ms, sirf transform + opacity
    ============================================================ */
-const EASE = [0.22, 1, 0.36, 1];
+const EASE = [0.2, 0, 0, 1];
 
 const riseIn = {
   hidden: { opacity: 0, y: 24 },
@@ -217,6 +217,8 @@ function MainAppContent() {
   /* ---------------- SCROLL PROGRESS BAR ---------------- */
   const { scrollYProgress, scrollY } = useScroll();
   const progressX = useSpring(scrollYProgress, { stiffness: 260, damping: 40, restDelta: 0.001 });
+  const heroArchY = useTransform(scrollY, [0, 600], [0, 32]);
+  const heroArchScale = useTransform(scrollY, [0, 600], [1, 1.035]);
 
   /* Bottom bar: neeche scroll par chhup jaaye, upar par wapas —
      padhte waqt screen khaali rahe, lekin CTA hamesha ek swipe door ho */
@@ -499,6 +501,13 @@ function MainAppContent() {
           </div>
 
           <div className="nav-actions">
+            <a
+              href={wa('Namaste! Mujhe bridal mehendi date book karni hai.')}
+              target="_blank" rel="noopener noreferrer"
+              className="nav-book-pill"
+            >
+              <Calendar /> <span>Book Bridal Date</span>
+            </a>
             <a href={wa('Namaste! Mujhe mehendi ke baare mein poochhna hai.')}
               target="_blank" rel="noopener noreferrer"
               className="icon-btn nav-wa-btn" aria-label="WhatsApp par baat karein">
@@ -651,12 +660,15 @@ function MainAppContent() {
             </motion.div>
 
             <motion.div
-              initial={{ opacity: 0, scale: 0.96 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.6, ease: EASE, delay: 0.15 }}
+              initial={{ opacity: 0, scale: 0.96, y: 18 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              transition={{ duration: 0.65, ease: EASE, delay: 0.12 }}
               className="hero-media"
             >
-              <div className="hero-frame">
+              <motion.div
+                className="hero-frame"
+                style={reduce ? {} : { y: heroArchY, scale: heroArchScale }}
+              >
                 <img
                   src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=800&q=80"
                   alt="Nilu Mehendi Art ki artist bridal mehendi lagate hue"
@@ -666,7 +678,7 @@ function MainAppContent() {
                   fetchPriority="high"
                   decoding="async"
                 />
-              </div>
+              </motion.div>
 
               <motion.div
                 className="floating-circle-badge"
@@ -686,6 +698,7 @@ function MainAppContent() {
       <section className="section" id="categories">
         <div className="container">
           <Reveal className="section-head">
+            <span className="stitch-eyebrow">Bridal &amp; Festive Offerings</span>
             <h2 className="section-title">Kya Dhoondh Rahe Hain?</h2>
             <p className="section-subtitle">Apni zaroorat ke hisaab se category chunein</p>
           </Reveal>
@@ -929,6 +942,7 @@ function MainAppContent() {
       <section className="section" id="services">
         <div className="container">
           <Reveal className="section-head">
+            <span className="stitch-eyebrow">Bridal &amp; Sangeet Packages</span>
             <h2 className="section-title">Humari Services</h2>
             <p className="section-subtitle">
               Shaadi ho ya chhoti si mehfil — har mauke ke liye kuch khaas
@@ -971,6 +985,7 @@ function MainAppContent() {
       <section className="section section-alt" id="classes">
         <div className="container">
           <Reveal className="section-head">
+            <span className="stitch-eyebrow">Offline Studio Academy</span>
             <h2 className="section-title">Mehendi Lagana Seekhein</h2>
             <p className="section-subtitle">
               Zero se shuru karein — cone pakadne se lekar bridal shading tak
@@ -1097,6 +1112,7 @@ function MainAppContent() {
       <section className="section" id="products">
         <div className="container">
           <Reveal className="section-head">
+            <span className="stitch-eyebrow">Curated Organic Store</span>
             <h2 className="section-title">Humara Shop</h2>
             <p className="section-subtitle">
               Triple-filtered henna powder, eucalyptus oil, ready cones aur bridal kits
@@ -1163,6 +1179,7 @@ function MainAppContent() {
       <section className="section section-alt" id="gallery">
         <div className="container">
           <Reveal className="section-head">
+            <span className="stitch-eyebrow">Curated Portfolio</span>
             <h2 className="section-title">Humara Kaam Dekhein</h2>
             <p className="section-subtitle">
               Bridal, party aur festival — kuch chuni hui designs
@@ -1269,6 +1286,7 @@ function MainAppContent() {
       <section className="testimonials-section section" id="testimonials">
         <div className="container">
           <Reveal className="section-head">
+            <span className="stitch-eyebrow">Verified Brides &amp; Graduates</span>
             <h2 className="section-title">Clients Kya Kehte Hain</h2>
             <p className="section-subtitle">
               Humari dulhanon aur students ke apne shabdon mein
@@ -1309,6 +1327,7 @@ function MainAppContent() {
       <section className="contact-section section" id="contact">
         <div className="container">
           <Reveal className="section-head">
+            <span className="stitch-eyebrow stitch-eyebrow-light">Studio Reservations</span>
             <h2 className="section-title section-title-white">Baat Karein</h2>
             <p className="section-subtitle section-subtitle-light">
               Custom bridal package ka quote chahiye? Seedha message kar dijiye

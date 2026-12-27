@@ -1,0 +1,979 @@
+/* ==========================================================================
+   HENNA & NOOR — STITCH EDITORIAL DESIGN SYSTEM OVERRIDE
+   Warm ivory linen, deep henna terracotta, espresso ink, hairline borders,
+   classical Cormorant Garamond serif + DM Sans + Red Hat Mono tabular figs,
+   and Jaipur jharokha semicircular arch frames.
+   ========================================================================== */
+
+:root {
+  /* Core Brand Palette */
+  --color-primary: #9D4332;
+  --color-primary-dark: #7D3324;
+  --color-primary-light: #FFF1EC;
+  --color-primary-container: #FFAC9C;
+  --color-on-primary-container: #6F2214;
+
+  --color-secondary: #3F6475;
+  --color-secondary-soft: #E5F1F6;
+
+  --color-accent: #B8863B;
+  --color-accent-dark: #8E6424;
+  --color-accent-soft: #FFE9E2;
+
+  /* Tonal Paper Surfaces */
+  --color-background: #FFF8F6;
+  --color-background-alt: #FFF1EC;
+  --color-surface-low: #FFF1EC;
+  --color-surface-mid: #FFE9E2;
+  --color-surface-high: #FFE2D8;
+  --color-surface-highest: #FFDBCE;
+
+  /* Espresso Ink Typography */
+  --color-text: #522614;
+  --color-text-light: #7E4E3B;
+  --color-text-muted: #A76C55;
+
+  /* Hairline Borders */
+  --color-border: rgba(167, 108, 85, 0.24);
+  --color-border-strong: rgba(167, 108, 85, 0.42);
+  --outline-variant: #E6A288;
+
+  /* Functional */
+  --color-white: #FFFFFF;
+  --color-success: #2E6F40;
+  --color-warning: #B45309;
+  --color-danger: #AC3149;
+  --color-whatsapp: #25D366;
+
+  /* Editorial Font Pairing */
+  --font-heading: 'Cormorant Garamond', Georgia, serif;
+  --font-body: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'Red Hat Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* Subtle Editorial Depth (tonal stepping + hairline over heavy shadows) */
+  --shadow-xs: 0 1px 2px rgba(82, 38, 20, 0.04);
+  --shadow-sm: 0 2px 8px rgba(82, 38, 20, 0.05);
+  --shadow-md: 0 8px 22px rgba(82, 38, 20, 0.07);
+  --shadow-lg: 0 18px 40px rgba(82, 38, 20, 0.09);
+  --shadow-rose: 0 12px 28px rgba(157, 67, 50, 0.12);
+
+  /* Stitch Motion Curves */
+  --t-fast: 120ms ease-out;
+  --t-base: 260ms cubic-bezier(0.2, 0, 0, 1);
+  --t-slow: 420ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* Base Body & Typography */
+body {
+  background-color: var(--color-background);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  background-image:
+    radial-gradient(ellipse 80% 50% at 15% 0%, rgba(255, 219, 206, 0.42), transparent 60%),
+    radial-gradient(ellipse 65% 45% at 88% 10%, rgba(255, 233, 226, 0.5), transparent 55%);
+}
+
+h1, h2, h3, h4, h5, h6,
+.section-title,
+.glowora-title,
+.about-heading,
+.form-heading,
+.card-title,
+.class-title,
+.footer-logo,
+.brand-text {
+  font-family: var(--font-heading);
+  color: var(--color-text);
+  letter-spacing: -0.015em;
+}
+
+.section-title {
+  font-weight: 500;
+  font-size: clamp(2rem, 3.8vw, 3rem);
+  line-height: 1.1;
+}
+
+.section-title::after {
+  width: 56px;
+  height: 1.5px;
+  background: linear-gradient(90deg, var(--color-primary), var(--color-accent));
+  opacity: 0.7;
+  margin-top: 14px;
+}
+
+.section-subtitle {
+  color: var(--color-text-light);
+  font-family: var(--font-body);
+  max-width: 560px;
+}
+
+/* Tracked Editorial Eyebrow Labels */
+.stitch-eyebrow {
+  display: inline-block;
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--color-primary);
+  margin-bottom: 10px;
+}
+
+.stitch-eyebrow-light {
+  color: rgba(255, 241, 236, 0.85);
+}
+
+/* Tabular Mono Numerals */
+.service-price,
+.product-price,
+.product-card-current-price,
+.countdown-value,
+.stat-number,
+.banner-stat-num,
+.class-day,
+.lightbox-counter {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Scroll Progress Hairline */
+.scroll-progress {
+  height: 3px !important;
+  background: linear-gradient(90deg, var(--color-primary), var(--color-accent), var(--color-primary-container)) !important;
+}
+
+/* ==========================================================================
+   NAVBAR — Warm Ivory Frosted Editorial Bar
+   ========================================================================== */
+.navbar {
+  background: rgba(255, 248, 246, 0.90) !important;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--color-border) !important;
+  box-shadow: none !important;
+}
+
+.brand-mark {
+  background: var(--color-primary-light) !important;
+  border: 1px solid var(--color-border-strong) !important;
+  color: var(--color-primary) !important;
+  border-radius: 9999px;
+}
+
+.brand-text {
+  font-family: var(--font-heading) !important;
+  font-size: 1.45rem !important;
+  font-weight: 600 !important;
+  color: var(--color-text) !important;
+  letter-spacing: -0.01em;
+}
+
+.glowora-nav-link {
+  font-family: var(--font-body) !important;
+  font-size: 0.72rem !important;
+  font-weight: 600 !important;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--color-text-light) !important;
+  padding: 8px 12px !important;
+  transition: color var(--t-fast) !important;
+}
+
+.glowora-nav-link:hover,
+.glowora-nav-link.active {
+  color: var(--color-primary) !important;
+}
+
+.nav-pill {
+  background: var(--color-primary) !important;
+  height: 2px !important;
+  top: auto !important;
+  bottom: 0 !important;
+  left: 12px !important;
+  right: 12px !important;
+  border-radius: 999px !important;
+  z-index: 1;
+}
+
+.nav-book-pill {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  background: var(--color-primary);
+  color: #FFF7F6 !important;
+  padding: 9px 18px;
+  border-radius: 9999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  border: 1px solid var(--color-primary);
+  transition: background var(--t-fast), transform var(--t-fast), box-shadow var(--t-base);
+}
+
+.nav-book-pill:hover {
+  background: var(--color-primary-dark);
+  box-shadow: var(--shadow-rose);
+  transform: translateY(-1px);
+}
+
+.nav-book-pill svg {
+  width: 15px;
+  height: 15px;
+}
+
+@media (min-width: 1024px) {
+  .nav-book-pill {
+    display: inline-flex;
+  }
+}
+
+.icon-btn {
+  color: var(--color-text);
+  border: 1px solid transparent;
+  transition: background var(--t-fast), border-color var(--t-fast), color var(--t-fast);
+}
+
+.icon-btn:hover {
+  background: var(--color-surface-low);
+  border-color: var(--color-border);
+  color: var(--color-primary);
+}
+
+/* Mobile Drawer */
+.nav-drawer {
+  background: var(--color-background) !important;
+  border-left: 1px solid var(--color-border-strong) !important;
+}
+
+.drawer-link {
+  font-family: var(--font-heading);
+  font-size: 1.35rem;
+  font-weight: 500;
+  color: var(--color-text);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.drawer-link.active,
+.drawer-link:hover {
+  color: var(--color-primary) !important;
+}
+
+/* ==========================================================================
+   BUTTONS — Terracotta Pills & Hairline Outlines
+   ========================================================================== */
+.btn,
+.btn-pill-dark,
+.btn-pill-outline {
+  font-family: var(--font-body);
+  font-weight: 600;
+  border-radius: 9999px !important;
+  transition: transform var(--t-fast), background var(--t-fast), border-color var(--t-fast), box-shadow var(--t-base), color var(--t-fast) !important;
+}
+
+.btn-primary,
+.btn-pill-dark {
+  background: var(--color-primary) !important;
+  color: #FFF7F6 !important;
+  border: 1px solid var(--color-primary) !important;
+  box-shadow: var(--shadow-xs);
+}
+
+.btn-primary:hover,
+.btn-pill-dark:hover {
+  background: var(--color-primary-dark) !important;
+  border-color: var(--color-primary-dark) !important;
+  box-shadow: var(--shadow-rose) !important;
+  transform: translateY(-2px);
+}
+
+.btn-outline,
+.btn-pill-outline {
+  background: transparent !important;
+  color: var(--color-primary) !important;
+  border: 1px solid var(--outline-variant) !important;
+}
+
+.btn-outline:hover,
+.btn-pill-outline:hover {
+  background: var(--color-surface-low) !important;
+  border-color: var(--color-primary) !important;
+  color: var(--color-primary-dark) !important;
+  transform: translateY(-1px);
+}
+
+/* ==========================================================================
+   HERO — Jaipur Arch Editorial Showcase
+   ========================================================================== */
+.hero-glowora {
+  background: transparent !important;
+  padding-top: clamp(2.5rem, 6vw, 4.75rem) !important;
+  padding-bottom: clamp(3rem, 7vw, 5.5rem) !important;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.glowora-pill-tag {
+  background: var(--color-surface-low) !important;
+  color: var(--color-primary) !important;
+  border: 1px solid var(--outline-variant) !important;
+  font-size: 0.72rem !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 7px 15px !important;
+}
+
+.glowora-title.hero-heading {
+  font-family: var(--font-heading) !important;
+  font-weight: 500 !important;
+  font-size: clamp(2.5rem, 5.8vw, 4.4rem) !important;
+  line-height: 1.04 !important;
+  color: var(--color-text) !important;
+  letter-spacing: -0.02em;
+}
+
+.glowora-italic {
+  font-family: var(--font-heading) !important;
+  font-style: italic !important;
+  color: var(--color-primary) !important;
+  font-weight: 500 !important;
+}
+
+.hero-sub {
+  color: var(--color-text-light) !important;
+  font-size: clamp(0.98rem, 1.2vw, 1.08rem) !important;
+  line-height: 1.65 !important;
+}
+
+/* Trust Chips — Crisp Paper Plates */
+.trust-item {
+  background: var(--color-white) !important;
+  border: 1px solid var(--color-border) !important;
+  border-radius: 14px !important;
+  box-shadow: var(--shadow-xs) !important;
+  transition: transform var(--t-fast), border-color var(--t-fast);
+}
+
+.trust-item:hover {
+  transform: translateY(-2px);
+  border-color: var(--outline-variant) !important;
+}
+
+.trust-icon {
+  background: var(--color-surface-low) !important;
+  color: var(--color-primary) !important;
+  border: 1px solid rgba(157, 67, 50, 0.14);
+}
+
+/* Architectural Semicircular Arch Frame — Signature Stitch Motif */
+.hero-frame {
+  background: var(--color-white) !important;
+  padding: 10px !important;
+  border: 1px solid var(--outline-variant) !important;
+  border-radius: 9999px 9999px 18px 18px !important;
+  box-shadow: var(--shadow-md) !important;
+  position: relative;
+  overflow: hidden;
+  max-width: 470px;
+  margin-inline: auto;
+}
+
+.hero-frame::before {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border: 1px solid rgba(184, 134, 59, 0.32);
+  border-radius: 9999px 9999px 14px 14px;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.hero-glowora-img {
+  border-radius: 9999px 9999px 10px 10px !important;
+  aspect-ratio: 4 / 4.85;
+  object-fit: cover;
+  width: 100%;
+  transition: transform 0.7s cubic-bezier(0.2, 0, 0, 1);
+}
+
+.hero-frame:hover .hero-glowora-img {
+  transform: scale(1.03);
+}
+
+.floating-circle-badge {
+  background: var(--color-primary) !important;
+  color: #FFF7F6 !important;
+  border: 2px solid var(--color-background) !important;
+  box-shadow: 0 10px 26px rgba(157, 67, 50, 0.28) !important;
+}
+
+.floating-circle-badge .badge-val {
+  font-family: var(--font-mono);
+  color: #FFF7F6 !important;
+}
+
+.floating-circle-badge .badge-lbl {
+  color: rgba(255, 241, 236, 0.92) !important;
+}
+
+/* ==========================================================================
+   CATEGORIES — Warm Arch Portrait Thumbnails
+   ========================================================================== */
+.glowora-cat-card {
+  background: var(--color-white) !important;
+  border: 1px solid var(--color-border) !important;
+  border-radius: 20px !important;
+  padding: 20px 14px 18px !important;
+  box-shadow: none !important;
+  transition: transform var(--t-base), border-color var(--t-base), box-shadow var(--t-base), background var(--t-base) !important;
+}
+
+.glowora-cat-card:hover {
+  background: var(--color-surface-low) !important;
+  border-color: var(--outline-variant) !important;
+  transform: translateY(-4px) !important;
+  box-shadow: var(--shadow-md) !important;
+}
+
+.glowora-cat-img-wrap {
+  border-radius: 9999px 9999px 12px 12px !important;
+  border: 1px solid var(--outline-variant) !important;
+  padding: 4px;
+  background: var(--color-background);
+}
+
+.glowora-cat-img {
+  border-radius: 9999px 9999px 8px 8px !important;
+}
+
+.cat-title {
+  font-family: var(--font-heading) !important;
+  font-size: 1.15rem !important;
+  font-weight: 600 !important;
+  color: var(--color-text) !important;
+}
+
+.cat-count {
+  font-family: var(--font-mono);
+  font-size: 0.72rem !important;
+  color: var(--color-text-muted) !important;
+}
+
+/* ==========================================================================
+   OFFER BANNER — Rose-Sand Editorial Statement Band
+   ========================================================================== */
+.glowora-banner {
+  background: var(--color-surface-low) !important;
+  border: 1px solid var(--outline-variant) !important;
+  border-radius: 24px !important;
+  box-shadow: none !important;
+  position: relative;
+  overflow: hidden;
+}
+
+.glowora-banner::after {
+  content: '';
+  position: absolute;
+  inset: 10px;
+  border: 1px dashed rgba(157, 67, 50, 0.18);
+  border-radius: 16px;
+  pointer-events: none;
+}
+
+.countdown-item {
+  background: var(--color-white) !important;
+  border: 1px solid var(--outline-variant) !important;
+  border-radius: 12px !important;
+  box-shadow: none !important;
+}
+
+.countdown-value {
+  color: var(--color-primary) !important;
+}
+
+.countdown-label {
+  color: var(--color-text-muted) !important;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.65rem !important;
+}
+
+.glowora-banner-stats {
+  background: var(--color-white) !important;
+  border: 1px solid var(--color-border-strong) !important;
+  border-radius: 18px !important;
+}
+
+.banner-stat-num {
+  color: var(--color-text) !important;
+}
+
+.stars-inline {
+  color: var(--color-accent) !important;
+}
+
+/* ==========================================================================
+   CARDS, BESTSELLERS, SERVICES & PRODUCTS — Archival Paper Plates
+   ========================================================================== */
+.card,
+.glowora-product-card {
+  background: var(--color-white) !important;
+  border: 1px solid var(--color-border) !important;
+  border-radius: 18px !important;
+  box-shadow: none !important;
+  transition: transform var(--t-base), border-color var(--t-base), box-shadow var(--t-base) !important;
+}
+
+.card:hover,
+.glowora-product-card:hover {
+  border-color: var(--outline-variant) !important;
+  box-shadow: var(--shadow-md) !important;
+  transform: translateY(-4px) !important;
+}
+
+/* Arch Photo Frame on Service Cards */
+#services .card {
+  padding: 12px;
+  border-radius: 9999px 9999px 20px 20px !important;
+  max-width: 100%;
+}
+
+#services .card-img-wrapper {
+  border-radius: 9999px 9999px 10px 10px !important;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+}
+
+#services .card-body {
+  text-align: center;
+}
+
+.card-title,
+.product-name {
+  font-family: var(--font-heading) !important;
+  font-weight: 600 !important;
+  color: var(--color-text) !important;
+}
+
+.card-title {
+  font-size: 1.5rem !important;
+}
+
+.product-name {
+  font-size: 1.2rem !important;
+}
+
+.service-price,
+.product-price,
+.product-card-current-price {
+  color: var(--color-primary) !important;
+  font-weight: 600 !important;
+}
+
+.product-card-original-price {
+  color: var(--color-text-muted) !important;
+  font-family: var(--font-mono);
+}
+
+.card-cart-btn {
+  background: var(--color-primary) !important;
+  color: #FFF7F6 !important;
+  box-shadow: var(--shadow-xs);
+}
+
+.card-cart-btn:hover {
+  background: var(--color-primary-dark) !important;
+  transform: scale(1.06);
+}
+
+.wishlist-btn {
+  background: rgba(255, 248, 246, 0.92) !important;
+  border: 1px solid var(--color-border) !important;
+  color: var(--color-primary) !important;
+}
+
+/* ==========================================================================
+   ABOUT & 48-HOUR STAIN TIMELINE
+   ========================================================================== */
+.story-header-badge {
+  background: var(--color-white) !important;
+  border: 1px solid var(--outline-variant) !important;
+  color: var(--color-primary) !important;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 0.7rem !important;
+  font-weight: 600;
+}
+
+.about-img-wrapper {
+  background: var(--color-white) !important;
+  padding: 10px !important;
+  border: 1px solid var(--outline-variant) !important;
+  border-radius: 9999px 9999px 18px 18px !important;
+  box-shadow: var(--shadow-md) !important;
+  overflow: hidden;
+}
+
+.about-img {
+  border-radius: 9999px 9999px 10px 10px !important;
+  aspect-ratio: 4 / 4.6;
+  object-fit: cover;
+}
+
+.stat-item {
+  background: var(--color-white) !important;
+  border: 1px solid var(--color-border) !important;
+  border-radius: 14px !important;
+  box-shadow: none !important;
+}
+
+.stat-icon {
+  color: var(--color-accent) !important;
+}
+
+.stat-number {
+  color: var(--color-primary) !important;
+}
+
+.stain-stage-card {
+  background: var(--color-white) !important;
+  border: 1px solid var(--color-border) !important;
+  border-radius: 16px !important;
+  box-shadow: none !important;
+  transition: transform var(--t-base), border-color var(--t-base);
+}
+
+.stain-stage-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--outline-variant) !important;
+}
+
+.stain-title {
+  font-family: var(--font-heading) !important;
+  font-size: 1.35rem !important;
+  font-weight: 600 !important;
+}
+
+.stain-color {
+  font-family: var(--font-mono);
+  font-size: 0.72rem !important;
+  color: var(--color-primary) !important;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+/* ==========================================================================
+   CLASSES & REGISTRATION FORM
+   ========================================================================== */
+.class-card {
+  background: var(--color-white) !important;
+  border: 1px solid var(--color-border) !important;
+  border-radius: 18px !important;
+  box-shadow: none !important;
+  transition: border-color var(--t-base), box-shadow var(--t-base), transform var(--t-base);
+}
+
+.class-card:hover {
+  border-color: var(--outline-variant) !important;
+  box-shadow: var(--shadow-md) !important;
+  transform: translateY(-2px);
+}
+
+.class-date-col {
+  background: var(--color-surface-low) !important;
+  border: 1px solid var(--outline-variant) !important;
+  border-radius: 14px !important;
+  color: var(--color-primary) !important;
+}
+
+.class-month {
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--color-text-muted) !important;
+}
+
+.badge-primary {
+  background: var(--color-surface-low) !important;
+  color: var(--color-secondary) !important;
+  border: 1px solid rgba(63, 100, 117, 0.25);
+}
+
+.badge-urgent {
+  background: #FFF1EC !important;
+  color: var(--color-danger) !important;
+  border: 1px solid rgba(172, 49, 73, 0.3);
+}
+
+.progress-bar-container {
+  background: var(--color-surface-mid) !important;
+}
+
+.progress-bar {
+  background: linear-gradient(90deg, var(--color-primary), var(--color-accent)) !important;
+}
+
+.registration-form {
+  background: var(--color-white) !important;
+  border: 1px solid var(--outline-variant) !important;
+  border-radius: 22px !important;
+  box-shadow: var(--shadow-sm) !important;
+}
+
+.form-control {
+  background: var(--color-background) !important;
+  border: 1px solid var(--color-border-strong) !important;
+  border-radius: 10px !important;
+  color: var(--color-text) !important;
+  transition: border-color var(--t-fast), background var(--t-fast), box-shadow var(--t-fast);
+}
+
+.form-control:focus {
+  background: var(--color-white) !important;
+  border-color: var(--color-primary) !important;
+  box-shadow: 0 0 0 3px rgba(157, 67, 50, 0.12) !important;
+  outline: none;
+}
+
+/* ==========================================================================
+   FILTER TABS — Sliding Terracotta Pill
+   ========================================================================== */
+.filter-tabs {
+  gap: 8px;
+}
+
+.filter-btn {
+  background: var(--color-white);
+  border: 1px solid var(--color-border) !important;
+  color: var(--color-text-light) !important;
+  font-size: 0.78rem !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.04em;
+  border-radius: 9999px !important;
+  transition: color var(--t-fast), border-color var(--t-fast);
+}
+
+.filter-btn:hover {
+  border-color: var(--outline-variant) !important;
+  color: var(--color-primary) !important;
+}
+
+.filter-btn.active {
+  color: #FFF7F6 !important;
+  border-color: var(--color-primary) !important;
+}
+
+.filter-bg {
+  background: var(--color-primary) !important;
+  border-radius: 9999px !important;
+}
+
+/* ==========================================================================
+   GALLERY — Architectural Arch Portfolio Plates
+   ========================================================================== */
+.gallery-item {
+  background: var(--color-white) !important;
+  border: 1px solid var(--outline-variant) !important;
+  border-radius: 9999px 9999px 14px 14px !important;
+  padding: 6px !important;
+  overflow: hidden;
+  transition: transform var(--t-base), box-shadow var(--t-base), border-color var(--t-base);
+}
+
+.gallery-item img {
+  border-radius: 9999px 9999px 9px 9px !important;
+  transition: transform 0.6s cubic-bezier(0.2, 0, 0, 1) !important;
+}
+
+.gallery-item:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--color-primary) !important;
+}
+
+.gallery-item:hover img {
+  transform: scale(1.06);
+}
+
+.gallery-overlay {
+  border-radius: 9999px 9999px 9px 9px !important;
+  background: linear-gradient(to top, rgba(82, 38, 20, 0.78), rgba(82, 38, 20, 0.15)) !important;
+  inset: 6px !important;
+}
+
+.gallery-tag {
+  font-family: var(--font-body);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 0.68rem !important;
+}
+
+/* ==========================================================================
+   TESTIMONIALS — Editorial Quote Plates
+   ========================================================================== */
+.testimonial-card {
+  background: var(--color-white) !important;
+  border: 1px solid var(--color-border) !important;
+  border-radius: 18px !important;
+  box-shadow: none !important;
+  transition: transform var(--t-base), border-color var(--t-base), box-shadow var(--t-base);
+}
+
+.testimonial-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--outline-variant) !important;
+  box-shadow: var(--shadow-md) !important;
+}
+
+.quote-icon {
+  color: var(--outline-variant) !important;
+}
+
+.star-filled {
+  color: var(--color-accent) !important;
+  fill: var(--color-accent) !important;
+}
+
+.testimonial-text {
+  font-family: var(--font-heading);
+  font-size: 1.25rem !important;
+  line-height: 1.45 !important;
+  color: var(--color-text) !important;
+  font-style: italic;
+}
+
+.author-avatar {
+  background: var(--color-primary) !important;
+  color: #FFF7F6 !important;
+  font-family: var(--font-heading);
+  font-size: 1.15rem;
+}
+
+/* ==========================================================================
+   CONTACT & FOOTER — Deep Henna Espresso Studio Section
+   ========================================================================== */
+.contact-section {
+  background: linear-gradient(160deg, #4A2112 0%, #34160B 100%) !important;
+  color: #FFDFD3 !important;
+  border-top: 1px solid rgba(184, 134, 59, 0.35);
+}
+
+.contact-section .section-title-white {
+  color: #FFF8F6 !important;
+}
+
+.contact-section .section-subtitle-light {
+  color: rgba(255, 223, 211, 0.82) !important;
+}
+
+.contact-item {
+  background: rgba(255, 248, 246, 0.06) !important;
+  border: 1px solid rgba(230, 162, 136, 0.24) !important;
+  border-radius: 16px !important;
+  color: #FFF8F6 !important;
+  transition: background var(--t-fast), border-color var(--t-fast), transform var(--t-fast);
+}
+
+.contact-item:hover {
+  background: rgba(255, 248, 246, 0.11) !important;
+  border-color: rgba(230, 162, 136, 0.45) !important;
+  transform: translateY(-2px);
+}
+
+.contact-icon {
+  background: rgba(184, 134, 59, 0.18) !important;
+  color: #FFAC9C !important;
+  border: 1px solid rgba(255, 172, 156, 0.25);
+}
+
+.contact-form-wrapper {
+  background: var(--color-background) !important;
+  border: 1px solid var(--outline-variant) !important;
+  border-radius: 22px !important;
+  color: var(--color-text) !important;
+}
+
+.contact-form-wrapper .form-heading {
+  color: var(--color-text) !important;
+}
+
+.contact-form-wrapper .form-note,
+.contact-form-wrapper .form-label {
+  color: var(--color-text-light) !important;
+}
+
+.footer {
+  border-top: 1px solid rgba(230, 162, 136, 0.22) !important;
+}
+
+.footer-logo {
+  color: #FFF8F6 !important;
+  font-size: 1.5rem !important;
+  font-weight: 500;
+}
+
+.footer-links a {
+  color: rgba(255, 223, 211, 0.85) !important;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.footer-links a:hover {
+  color: #FFAC9C !important;
+}
+
+.copyright {
+  color: rgba(255, 223, 211, 0.65) !important;
+}
+
+/* ==========================================================================
+   MOBILE BOTTOM BAR & FLOATING WHATSAPP FAB
+   ========================================================================== */
+.mobile-bottom-bar {
+  background: rgba(255, 248, 246, 0.94) !important;
+  backdrop-filter: blur(12px);
+  border-top: 1px solid var(--outline-variant) !important;
+}
+
+.bar-btn-primary {
+  background: var(--color-primary) !important;
+  color: #FFF7F6 !important;
+  border-radius: 9999px !important;
+}
+
+.bar-btn-ghost {
+  background: var(--color-white) !important;
+  border: 1px solid var(--outline-variant) !important;
+  color: var(--color-primary) !important;
+  border-radius: 9999px !important;
+}
+
+.fab-whatsapp {
+  background: var(--color-primary) !important;
+  color: #FFF7F6 !important;
+  border: 2px solid var(--color-background) !important;
+  box-shadow: 0 10px 26px rgba(157, 67, 50, 0.34) !important;
+}
+
+.fab-whatsapp:hover {
+  background: var(--color-primary-dark) !important;
+}
+
+/* Toasts */
+.toast {
+  background: var(--color-white) !important;
+  border: 1px solid var(--outline-variant) !important;
+  color: var(--color-text) !important;
+  box-shadow: var(--shadow-md) !important;
+}
+
+.toast-icon-success { color: var(--color-success) !important; }
+.toast-icon-error { color: var(--color-danger) !important; }
+
+/* Respect Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
