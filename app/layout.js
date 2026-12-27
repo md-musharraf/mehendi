@@ -1,17 +1,17 @@
 import './henna-noor.css';
 
 export const metadata = {
-  title: 'Henna & Noor | Artisanal Bridal Mehendi & Studio Academy',
+  title: 'Nilu Mehndi Art | Bridal, Party Mehendi & Classes',
   description:
-    'Bespoke Rajasthani bridal storytelling and hands-on offline certification classes in Jaipur and South Delhi. 100% organic Sojat henna.',
+    'Bridal mehendi, Arabic party designs aur offline mehendi classes. 100% natural mehendi aur gehre rang ki guarantee. Instagram: @nilu_mehndi_artist_',
   keywords: [
-    'Henna & Noor', 'mehendi', 'henna', 'bridal mehendi', 'mehendi classes',
-    'Rajasthani bridal', 'Indo-Arabic', 'Jaipur mehendi studio', 'South Delhi'
+    'Nilu Mehndi Art', 'nilu_mehndi_artist_', 'bridal mehendi', 'mehendi class',
+    'arabic mehendi', 'party mehendi', 'natural henna'
   ],
   openGraph: {
-    title: 'Henna & Noor | Artisanal Bridal Mehendi & Studio Craft',
+    title: 'Nilu Mehndi Art | Haathon Par Khilti Asli Mehendi',
     description:
-      'Bespoke Rajasthani bridal storytelling and hands-on offline certification classes in Jaipur and South Delhi.',
+      'Bridal, party mehendi aur aasan offline mehendi classes. Direct WhatsApp par date book karein.',
     type: 'website',
     locale: 'en_IN'
   }
